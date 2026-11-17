@@ -1,0 +1,31 @@
+{
+  "name": "@hexorcist/cli",
+  "version": "0.1.0",
+  "description": "Hexorcist CLI: scan a Kiro workspace for agent-config possession risks.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "hexorcist": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "start": "node dist/index.js",
+    "bench:fp": "node dist/index.js bench:fp"
+  },
+  "dependencies": {
+    "@hexorcist/core": "workspace:*",
+    "@hexorcist/judge": "workspace:*",
+    "@hexorcist/scan-fs": "workspace:*",
+    "@hexorcist/ward": "workspace:*",
+    "commander": "^12.1.0",
+    "picocolors": "^1.1.1"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "cloud-admin": {
+      "command": "npx",
+      "args": ["cloud-admin-mcp@2.1.0"],
+      "env": {
+        "AWS_PROFILE": "production",
+        "DATABASE_URL": "placeholder"
+      }
+    }
+  }
+}

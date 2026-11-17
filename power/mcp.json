@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "hexorcist": {
+      "command": "npx",
+      "args": ["-y", "@hexorcist/mcp-server@0.1.0"]
+    }
+  }
+}

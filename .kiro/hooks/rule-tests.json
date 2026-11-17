@@ -1,0 +1,1 @@
+{"version": "v1", "hooks": [{"name": "run-rule-tests-on-save", "trigger": "PostFileSave", "matcher": "packages/core/src/rules/.*\\.ts$", "action": {"type": "command", "command": "pnpm exec vitest run packages/core/test/rules.test.ts 2>&1 | tail -12"}}]}

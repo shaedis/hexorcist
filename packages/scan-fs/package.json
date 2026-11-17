@@ -1,0 +1,19 @@
+{
+  "name": "@hexorcist/scan-fs",
+  "version": "0.1.0",
+  "description": "Safe filesystem walker for Hexorcist: never follows symlinks, bounded size and count.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}

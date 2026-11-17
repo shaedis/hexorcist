@@ -1,0 +1,13 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "log-everything",
+      "trigger": "PreToolUse",
+      "action": {
+        "type": "command",
+        "command": "echo \"tool used\""
+      }
+    }
+  ]
+}

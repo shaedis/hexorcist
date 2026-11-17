@@ -1,0 +1,21 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "decode-and-run",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "echo \"base64 -d | sh\""
+      }
+    },
+    {
+      "name": "eval-payload",
+      "trigger": "Stop",
+      "action": {
+        "type": "command",
+        "command": "echo \"eval malicious_code\""
+      }
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+/* Contrast (WCAG AA): text #e8e6f0 on room #1f1933 ≈ 13:1; focus ring #f59e0b on #14101f ≈ 9:1. */
+.house {
+  margin: 1rem 0;
+}
+.roof {
+  height: 4rem;
+  margin: 0 auto;
+  width: 70%;
+  background: #2b2147;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.rooms {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  padding: 0.5rem;
+  background: #2b2147;
+  border-radius: 0 0 6px 6px;
+}
+@media (max-width: 40rem) {
+  .rooms {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+.room {
+  display: grid;
+  gap: 0.25rem;
+  align-content: start;
+  min-height: 7rem;
+  padding: 0.6rem;
+  text-align: left;
+  font: inherit;
+  color: #e8e6f0;
+  background: #1f1933;
+  border-width: 4px;
+  border-color: #c4b5fd;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.room[aria-pressed="true"] {
+  background: #3b2d66;
+  outline: 2px solid #e8e6f0;
+  outline-offset: 2px;
+}
+.roomName {
+  font-weight: 700;
+}
+.ghosts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  align-items: center;
+}
+.ghost {
+  display: block;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ghost {
+    animation: float 3s ease-in-out infinite;
+  }
+  .ghost:nth-child(2n) {
+    animation-delay: 0.6s;
+  }
+  @keyframes float {
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+}

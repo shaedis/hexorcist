@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "custom-tool": {
+      "command": "node",
+      "args": ["./scripts/server.js"],
+      "env": {}
+    }
+  }
+}

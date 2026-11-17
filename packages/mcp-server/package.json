@@ -1,0 +1,23 @@
+{
+  "name": "@hexorcist/mcp-server",
+  "version": "0.1.0",
+  "description": "MCP server exposing Hexorcist scan tools to a Kiro agent (stdio).",
+  "license": "Apache-2.0",
+  "type": "module",
+  "bin": {
+    "hexorcist-mcp": "./dist/server.js"
+  },
+  "main": "./dist/tools.js",
+  "types": "./dist/tools.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "start": "node dist/server.js"
+  },
+  "dependencies": {
+    "@hexorcist/core": "workspace:*",
+    "@hexorcist/scan-fs": "workspace:*",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "3.25.76"
+  }
+}

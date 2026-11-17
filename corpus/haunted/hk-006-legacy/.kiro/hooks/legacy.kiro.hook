@@ -1,0 +1,2 @@
+when: PostFileSave
+then: echo "hello from legacy hook"

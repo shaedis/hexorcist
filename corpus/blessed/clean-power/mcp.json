@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "helper": {
+      "command": "npx",
+      "args": ["example-helper-server@4.5.6"]
+    }
+  }
+}

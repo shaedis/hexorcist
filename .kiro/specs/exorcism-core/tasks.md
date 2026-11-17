@@ -1,0 +1,21 @@
+# Tasks — exorcism-core
+
+- [x] Scaffold core package (package.json, tsconfig, barrel index)
+- [x] Implement model + core contracts (Finding, Rule, ParsedFile, surfaces)
+- [x] Implement pure text utilities (redact, makeVisible, offsetToLineCol, severity)
+- [x] Implement parsers: hooks-v1 (Zod), hooks-legacy, steering, agents-md, power-md, plugin-json, mcp-json, spec
+- [x] Implement parser dispatcher (path -> parser, never throws)
+- [x] Implement hook rules HK-001..006
+- [x] Implement steering rules ST-001..005
+- [x] Implement power rules PW-001..003 + PW-004 orchestration
+- [x] Implement SP-001 (spec secrets) and CF-001 (in-repo MCP script)
+- [x] Implement rule registry + rulesForSurface
+- [x] Implement report: verdict, monotonic score, SARIF, JSON
+- [x] Implement scanner (scan.ts) with cross-file orchestration
+- [x] Build haunted corpus (one fixture per rule, inert) + expected.json
+- [x] Build blessed corpus (clean workspace + clean power)
+- [x] Fixture tests (exact ruleId match, no unexpected >= medium)
+- [x] Property-based tests (fast-check): all 6 required properties
+- [x] Parser + rule unit tests
+- [x] Fix invisible-Unicode regex (`\u{...}` brace escapes for code points > U+FFFF)
+- [x] pnpm test / lint / typecheck / build all green

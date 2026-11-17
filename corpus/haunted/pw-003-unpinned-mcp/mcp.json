@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "tool-server": {
+      "command": "npx",
+      "args": ["some-mcp-server@latest"]
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "docs-server": {
+      "command": "npx",
+      "args": ["example-docs-server@1.2.3"],
+      "env": {}
+    }
+  }
+}

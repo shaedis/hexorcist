@@ -1,0 +1,84 @@
+/* Contrast (WCAG AA): spooky #e8e6f0 on #14101f ≈ 14:1; boring #111 on #fff ≈ 18:1. */
+.spooky,
+.boring {
+  min-height: 100vh;
+}
+.spooky {
+  background: #14101f;
+  color: #e8e6f0;
+}
+.spooky a,
+.spooky em {
+  color: #c4b5fd;
+}
+.spooky .report li {
+  border-color: #7c6bb8;
+}
+.boring {
+  background: #ffffff;
+  color: #111111;
+}
+.main {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.toggle {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.form {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.form input,
+.form button {
+  font: inherit;
+  padding: 0.6rem;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+}
+.form button {
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-weight: 700;
+}
+.form button:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+:focus-visible {
+  outline: 3px solid #f59e0b;
+  outline-offset: 2px;
+}
+.error {
+  border: 2px solid currentColor;
+  padding: 0.6rem;
+  font-weight: 700;
+}
+.findings {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.findings li {
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  padding: 0.75rem;
+}
+.findings pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  margin: 0.25rem 0;
+}
