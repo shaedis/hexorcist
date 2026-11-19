@@ -258,7 +258,7 @@ Read this before starting. Everything here is also reflected in `docs/devlog.md`
 
 **Verified on 2026-11-19 (commit `0efb4c9` and earlier):**
 - `pnpm test`: 219 tests pass. `pnpm bench:fp`: 0.0% false positives on the blessed corpus.
-- Real-world scan of 9 public Power repos: `docs/powers-scan/index.html`. Reproducible with `docs/powers-scan/scan.sh`.
+- Real-world scan of 9 public Power repos: `docs/powers-scan/index.html`. Reproducible with `docs/powers-scan/scan.sh`. Repos with only inventory items are labelled "Blessed (inventory only)".
 - ST-004 severity split: critical for hooks, agents, steering, `.vscode/tasks.json`; medium for `mcp.json`, settings, `.kiro/specs`.
 - PW-003 remote http(s) servers are `info` (inventory). Unpinned versions stay medium; hardcoded secrets stay high.
 - ST-004 no longer flags other tools' `settings.json` (e.g. `~/.aws/atx/settings.json`).
@@ -271,7 +271,7 @@ Read this before starting. Everything here is also reflected in `docs/devlog.md`
 **Open decisions and work:**
 1. Unpinned `npx …@latest` (PW-003 medium) makes up most of the steering/power count in the report. Decide: keep medium, lower to info, or report separately.
 2. Verdict for repos with only `info` findings shows `Blessed` (supabase-community/kiro-powers has 2 info findings). Decide whether to show these as "Blessed with inventory" in the report.
-3. Report page not yet opened in a browser. Click-through of the per-repo toggles is untested.
+3. Report checked headless (Playwright Chromium, 2026-11-19): all 9 repo toggles open and close, expand-all works, no console errors, no mobile overflow. Not checked by eye for layout.
 4. Unpushed commits on `main`: `cca5b4a`, `c14b89d`, `0efb4c9` (plus whatever is committed after this section). Push only after review.
 5. The `dotenv` change for `apps/web` is committed (`e6b544a`). `apps/web/.env` must contain `HEXORCIST_GITHUB_TOKEN`, which is not committed.
 

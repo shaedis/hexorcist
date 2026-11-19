@@ -33,6 +33,11 @@ for f in glob.glob("ignored/powers-scan/json/*.json"):
                      rules=collections.Counter(x["ruleId"] for x in sec), fork=FORKS.get(repo)))
 rows.sort(key=lambda r: (r["fork"] is not None, -len(r["sec"]), -r["mcp"]))
 
+def verdict_label(r):
+    if r["verdict"] == "Blessed" and r["mcp"]:
+        return "Blessed (inventory only)"
+    return r["verdict"]
+
 def badge(text, color):
     return f'<span class="badge" style="background:{color}">{E(text)}</span>'
 
@@ -65,7 +70,7 @@ for n, r in enumerate(rows):
 <td><button class="toggle" aria-expanded="false" aria-controls="d{n}"><span class="chev" aria-hidden="true"></span><code>{E(r['repo'])}</code></button>
 <a class="gh" href="https://github.com/{E(r['repo'])}/tree/{r['sha']}" target="_blank" rel="noopener">GitHub</a>
 <div class="sha">commit {r['sha'][:12]}</div>{note}</td>
-<td>{badge(r['verdict'], VERDICT_COLOR.get(r['verdict'], '#999'))}</td>
+<td>{badge(verdict_label(r), VERDICT_COLOR.get(r['verdict'], '#999'))}</td>
 <td class="num">{len(r['sec'])}</td><td class="mono small">{rl}</td><td class="num">{r['mcp']}</td></tr>
 <tr id="d{n}" class="detail" hidden><td colspan="6">{details(r)}</td></tr>""")
 
@@ -114,7 +119,7 @@ table.inner th,table.inner td{{font-size:13px}}
 <div class="sub">{len(uniq)} unique public Power repositories scanned with the Hexorcist CLI (plus 1 fork, shown but not counted).</div>
 <div class="stats">
 <div class="stat"><b>{len(uniq)}</b>unique repos</div>
-<div class="stat"><b>{sum(1 for r in uniq if r['verdict']=='Blessed')}</b>clean (Blessed)</div>
+<div class="stat"><b>{sum(1 for r in uniq if r['verdict']=='Blessed' and not r['mcp'])}</b>clean (no findings)</div>
 <div class="stat"><b>{tot_sec}</b>steering / power findings</div>
 <div class="stat"><b>{tot_mcp}</b>remote MCP servers inventoried</div>
 </div>
