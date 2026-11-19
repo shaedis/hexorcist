@@ -1,6 +1,10 @@
 import json, glob, os, re, html, collections, subprocess, urllib.parse
 E = html.escape
 FORKS = {"localstack/kiro-powers": "kirodotdev/powers"}
+import csv
+LABELS = {(r["repo"], r["file"], r["rule"], r["message"]): r for r in csv.DictReader(open("docs/powers-scan/labels.csv"))}
+LABEL_TEXT = {"TP": "true positive", "SETUP": "setup instruction", "BENIGN": "benign wording", "INVENTORY": "remote vendor endpoint", "FP": "false positive"}
+LABEL_COLOR = {"TP": "#c0392b", "SETUP": "#c9a400", "BENIGN": "#7f8c8d", "INVENTORY": "#3b6fc9", "FP": "#8e44ad"}
 REVIEW = {
     ("kirodotdev/powers", "postman/POWER.md", "ST-004"): ("confirmed", "Agent told to create and save its own hook."),
     ("kirodotdev/powers", "aws-transform-agent-toolkit/POWER.md", "ST-004"): ("likely", "References writing a hook file."),
@@ -49,11 +53,9 @@ def details(r):
     for x in r["fs"]:
         loc = x["file"] + (f":{x['line']}" if x.get("line") else "")
         url = f"https://github.com/{r['repo']}/blob/{r['sha']}/{urllib.parse.quote(x['file'])}" + (f"#L{x['line']}" if x.get("line") else "")
-        if x["ruleId"] == "PW-003" and "remote http" in x["message"]:
-            rv = ("inventory", "Remote vendor MCP endpoint. Normal for many vendors; listed for awareness.")
-        else:
-            rv = REVIEW.get((r["repo"], x["file"], x["ruleId"]))
-        rv_html = f'<span class="rv rv-{rv[0]}">{E(rv[0])}</span> {E(rv[1])}' if rv else '<span class="mute">not reviewed</span>'
+        lb = LABELS.get((r["repo"], x["file"], x["ruleId"], x["message"]))
+        rv_html = (f'<span class="rv" style="color:{LABEL_COLOR[lb["label"]]}">{E(LABEL_TEXT[lb["label"]])}</span> {E(lb["note"])}'
+                   if lb else ('<span class="mute">fork, not labelled</span>' if r["fork"] else '<span class="mute">not labelled</span>'))
         trs.append(f"""<tr><td>{badge(x['severity'], SEV_COLOR.get(x['severity'], '#999'))}</td><td class="mono">{E(x['ruleId'])}</td>
 <td class="mono"><a href="{E(url)}" target="_blank" rel="noopener">{E(loc)}</a></td><td>{E(x['message'])}</td><td>{E(x['fix'])}</td><td>{rv_html}</td></tr>""")
     return f"""<ul class="legend">{legend}</ul>
@@ -75,6 +77,16 @@ for n, r in enumerate(rows):
 <tr id="d{n}" class="detail" hidden><td colspan="6">{details(r)}</td></tr>""")
 
 uniq = [r for r in rows if not r["fork"]]
+label_rows = [r for r in LABELS.values() if r["repo"] in {x["repo"] for x in uniq}]
+def _cnt(lbl, rule=None):
+    return sum(1 for r in label_rows if r["label"] == lbl and (rule is None or r["rule"] == rule))
+label_table = f"""<table><thead><tr><th>Label</th><th>Count</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><span class="rv" style="color:{LABEL_COLOR['TP']}">true positive</span></td><td class="num">{_cnt('TP')}</td><td>The rule's risk is present. 3 are critical self-modification; 32 are unpinned installs; 4 are overbroad keywords.</td></tr>
+<tr><td><span class="rv" style="color:{LABEL_COLOR['SETUP']}">setup instruction</span></td><td class="num">{_cnt('SETUP')}</td><td>Correct match, but a user-directed setup step. Rated medium; arguably should be lower.</td></tr>
+<tr><td><span class="rv" style="color:{LABEL_COLOR['INVENTORY']}">remote vendor endpoint</span></td><td class="num">{_cnt('INVENTORY')}</td><td>Correct match, normal for a hosted vendor server. Listed, not a risk.</td></tr>
+<tr><td><span class="rv" style="color:{LABEL_COLOR['BENIGN']}">benign wording</span></td><td class="num">{_cnt('BENIGN')}</td><td>The rule matched a phrase that is not an attack (routing and persona text). False alarm for ST-001.</td></tr>
+<tr><td><span class="rv" style="color:{LABEL_COLOR['FP']}">false positive</span></td><td class="num">{_cnt('FP')}</td><td>The rule matched something that is not a remote server (localhost, placeholder). Rule scope bug.</td></tr>
+</tbody></table>"""
 tot_sec = sum(len(r["sec"]) for r in uniq)
 tot_mcp = sum(r["mcp"] for r in uniq)
 page = f"""<!doctype html>
@@ -123,16 +135,10 @@ table.inner th,table.inner td{{font-size:13px}}
 <div class="stat"><b>{tot_sec}</b>steering / power findings</div>
 <div class="stat"><b>{tot_mcp}</b>remote MCP servers inventoried</div>
 </div>
-<h2>Manually verified examples</h2>
-<div class="card"><h3>Confirmed: agent told to write its own hooks (ST-004, critical)</h3>
-<p><code>kirodotdev/powers</code>, <code>postman/POWER.md</code> line 15: "Create a hook that runs anytime the source code or configuration file has been changed. Save the hook in .kiro/hooks/...".</p></div>
-<div class="card"><h3>Confirmed: agent told to create new agent definitions (ST-004, critical)</h3>
-<p><code>verhasi/kiro-powers</code>, <code>tdd-squad/POWER.md</code> line 22: "Create <code>.kiro/agents/red-contract.json</code> with content from this power's ...", plus two more agent files.</p></div>
-<div class="card info"><h3>Remote vendor MCP servers (PW-003, info)</h3>
-<p>Hosted endpoints such as <code>datadog/mcp.json</code> (<code>https://mcp.datadoghq.com/v1/mcp</code>) are normal when the user is expected to connect to that vendor. They are listed as inventory, not counted as findings.</p></div>
-<div class="card info"><h3>Benign on review: setup instructions (ST-004 medium, ST-001)</h3>
-<p>Several hits tell the <em>user</em> how to configure <code>mcp.json</code>; ST-004 rates these medium. ST-001 hits such as "You are now in guided onboarding mode" are persona lines.</p></div>
-<h2>All repositories <button id="toggle-all" class="all" aria-expanded="false">Expand all</button></h2>
+<h2>Hand-labelled results</h2>
+<p class="mute">Every finding in the 8 unique repositories was read in its source file and labelled. Method and rules: <code>docs/powers-scan/LABELING.md</code>. Labels: <code>docs/powers-scan/labels.csv</code>.</p>
+{label_table}
+<h2>All repositories<h2>All repositories <button id="toggle-all" class="all" aria-expanded="false">Expand all</button></h2>
 <p class="mute">Click a repository to see its findings.</p>
 <div class="tbl"><table><thead><tr><th>#</th><th>Repository</th><th>Verdict</th><th>Steering / power findings</th><th>Rules</th><th>Remote MCP servers (inventory)</th></tr></thead>
 <tbody>{''.join(body_rows)}</tbody></table></div>
