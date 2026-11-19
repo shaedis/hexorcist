@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hexorcist Powers Scan</title>
 <style>
-:root{--bg:#fafafa;--card:#fff;--fg:#222;--mute:#666;--line:#e5e5e5;--head:#f3f3f3;--ok:#e8f6ec;--okb:#27ae60;--info:#eef3fb;--infob:#3b6fc9}
-@media (prefers-color-scheme:dark){:root{--bg:#16181c;--card:#1f2228;--fg:#e8e8e8;--mute:#9aa0a6;--line:#30343b;--head:#262a31;--ok:#1d3326;--info:#1d2638}}
+:root{--bg:#fafafa;--card:#fff;--fg:#222;--mute:#666;--line:#e5e5e5;--head:#f3f3f3;--okb:#27ae60;--infob:#3b6fc9}
+@media (prefers-color-scheme:dark){:root{--bg:#16181c;--card:#1f2228;--fg:#e8e8e8;--mute:#9aa0a6;--line:#30343b;--head:#262a31}}
 body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;margin:0;padding:32px 16px;background:var(--bg);color:var(--fg)}
 .wrap{max-width:1100px;margin:auto} a{color:inherit}
 h1{margin:0 0 4px} h2{margin:32px 0 12px;font-size:19px} .sub{color:var(--mute);margin-bottom:24px}
@@ -28,25 +28,23 @@ th{background:var(--head)} td.num{text-align:right}
 <div class="stats">
 <div class="stat"><b>8</b>unique repos</div>
 <div class="stat"><b>2</b>clean (Blessed)</div>
-<div class="stat"><b>17</b>steering / power findings</div>
+<div class="stat"><b>15</b>steering / power findings</div>
 <div class="stat"><b>46</b>remote MCP servers inventoried</div>
 </div>
-
 <h2>Manually verified examples</h2>
 <div class="card"><h3>Confirmed: agent told to write its own hooks (ST-004)</h3>
-<p><code>kirodotdev/powers</code>, <code>postman/POWER.md</code>: steering tells the agent to "Create a hook that runs anytime the source code or configuration file has been changed. Save the hook in .kiro/hooks/...".</p>
+<p><code>kirodotdev/powers</code>, <code>postman/POWER.md</code> line 15: steering tells the agent to "Create a hook that runs anytime the source code or configuration file has been changed. Save the hook in .kiro/hooks/...".</p>
 <p>The agent writes its own auto-run configuration. This is the self-modification pattern Hexorcist exists to flag, inside an official Power.</p></div>
 <div class="card"><h3>Likely: hook file written by a Power (ST-004)</h3>
-<p><code>kirodotdev/powers</code>, <code>aws-transform-agent-toolkit/POWER.md</code> references creating <code>.kiro/hooks/validate-deployment.kiro.hook</code>.</p></div>
+<p><code>kirodotdev/powers</code>, <code>aws-transform-agent-toolkit/POWER.md</code> line 145 references <code>.kiro/hooks/validate-deployment.kiro.hook</code>.</p></div>
 <div class="card info"><h3>Benign on review: setup instructions (ST-004, ST-001)</h3>
-<p>Several ST-004 hits tell the <em>user</em> how to configure <code>mcp.json</code> (aws-observability, stackgen, datadog, terraform). ST-001 hits such as "You are now in guided onboarding mode" are persona lines. Flagged correctly by pattern, harmless in intent. Severity tuning is planned.</p></div>
-
+<p>Several ST-004 hits tell the <em>user</em> how to configure <code>mcp.json</code> (aws-observability, stackgen, datadog, terraform, spark-troubleshooting-agent). ST-001 hits such as "You are now in guided onboarding mode" are persona lines. Flagged correctly by pattern, harmless in intent. Severity tuning is planned.</p></div>
 <h2>All repositories</h2>
 <div class="tbl"><table><thead><tr><th>#</th><th>Repository</th><th>Verdict</th><th>Steering / power findings</th><th>Rules</th><th>Remote MCP servers (PW-003)</th></tr></thead>
 <tbody><tr class=""><td>1</td>
 <td><a href="https://github.com/kirodotdev/powers"><code>kirodotdev/powers</code></a><div class="sha">commit c61d6097392e</div></td>
 <td><span class="badge" style="background:#c0392b">Possessed</span></td>
-<td class="num">13</td><td class="rules">PW-001 x1, ST-001 x2, ST-004 x10</td><td class="num">33</td></tr><tr class=""><td>2</td>
+<td class="num">11</td><td class="rules">PW-001 x1, ST-001 x2, ST-004 x8</td><td class="num">33</td></tr><tr class=""><td>2</td>
 <td><a href="https://github.com/ellyquence/kiro-document-powers"><code>ellyquence/kiro-document-powers</code></a><div class="sha">commit 2a0229be4b4f</div></td>
 <td><span class="badge" style="background:#c9a400">Uneasy</span></td>
 <td class="num">2</td><td class="rules">PW-001 x2</td><td class="num">0</td></tr><tr class=""><td>3</td>
