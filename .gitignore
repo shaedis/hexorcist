@@ -25,3 +25,6 @@ Thumbs.db
 npm-debug.log*
 
 # NOTE: .kiro is intentionally NOT ignored — it must be committed.
+
+# Local working files (not committed)
+ignored/
