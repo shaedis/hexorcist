@@ -1,0 +1,402 @@
+{
+  "generated": "2026-11-19T20:25:52+00:00",
+  "note": "What @latest resolves to at generation time. Not pinned; changes over time.",
+  "packages": [
+    {
+      "repo": "hebertzhu/kiro-powers",
+      "file": "chrome-devtools-mcp/mcp.json",
+      "server": "chrome-devtools",
+      "ecosystem": "npm",
+      "package": "chrome-devtools-mcp",
+      "version": "1.13.0",
+      "published": "2026-11-11T12:46:51.192Z",
+      "maintainers": [
+        "google-wombot",
+        "mathias",
+        "orkon"
+      ]
+    },
+    {
+      "repo": "hebertzhu/kiro-powers",
+      "file": "en/chrome-devtools-mcp/mcp.json",
+      "server": "chrome-devtools",
+      "ecosystem": "npm",
+      "package": "chrome-devtools-mcp",
+      "version": "1.13.0",
+      "published": "2026-11-11T12:46:51.192Z",
+      "maintainers": [
+        "google-wombot",
+        "mathias",
+        "orkon"
+      ]
+    },
+    {
+      "repo": "hebertzhu/kiro-powers",
+      "file": "en/i18next-mcp-server/mcp.json",
+      "server": "i18next-translation",
+      "ecosystem": "npm",
+      "package": "i18next-mcp-server",
+      "version": "1.1.0",
+      "published": "2025-06-27T14:39:56.014Z",
+      "maintainers": [
+        "gtrias"
+      ]
+    },
+    {
+      "repo": "hebertzhu/kiro-powers",
+      "file": "en/playwright-browser-automation/mcp.json",
+      "server": "playwright",
+      "ecosystem": "npm",
+      "package": "@playwright/mcp",
+      "version": "0.0.86",
+      "published": "2026-11-18T18:54:16.868Z",
+      "maintainers": [
+        "dgozman-ms",
+        "microsoft-oss-releases",
+        "microsoft1es",
+        "pavelfeldman",
+        "yurys"
+      ]
+    },
+    {
+      "repo": "hebertzhu/kiro-powers",
+      "file": "en/sentry-mcp/mcp.json",
+      "server": "sentry",
+      "ecosystem": "npm",
+      "package": "@sentry/mcp-server",
+      "version": "0.50.0",
+      "published": "2026-11-18T19:09:01.729Z",
+      "maintainers": [
+        "sentry-bot"
+      ]
+    },
+    {
+      "repo": "hebertzhu/kiro-powers",
+      "file": "i18next-mcp-server/mcp.json",
+      "server": "i18next-translation",
+      "ecosystem": "npm",
+      "package": "i18next-mcp-server",
+      "version": "1.1.0",
+      "published": "2025-06-27T14:39:56.014Z",
+      "maintainers": [
+        "gtrias"
+      ]
+    },
+    {
+      "repo": "hebertzhu/kiro-powers",
+      "file": "playwright-browser-automation/mcp.json",
+      "server": "playwright",
+      "ecosystem": "npm",
+      "package": "@playwright/mcp",
+      "version": "0.0.86",
+      "published": "2026-11-18T18:54:16.868Z",
+      "maintainers": [
+        "dgozman-ms",
+        "microsoft-oss-releases",
+        "microsoft1es",
+        "pavelfeldman",
+        "yurys"
+      ]
+    },
+    {
+      "repo": "hebertzhu/kiro-powers",
+      "file": "sentry-mcp/mcp.json",
+      "server": "sentry",
+      "ecosystem": "npm",
+      "package": "@sentry/mcp-server",
+      "version": "0.50.0",
+      "published": "2026-11-18T19:09:01.729Z",
+      "maintainers": [
+        "sentry-bot"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "aws-agentcore/mcp.json",
+      "server": "agentcore-mcp-server",
+      "ecosystem": "pypi",
+      "package": "awslabs.amazon-bedrock-agentcore-mcp-server",
+      "version": "0.2.2",
+      "published": "2026-11-17T21:55:20.494264Z",
+      "maintainers": [
+        "Amazon Web Services, Primo Mu"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "aws-amplify/mcp.json",
+      "server": "aws-mcp",
+      "ecosystem": "pypi",
+      "package": "mcp-proxy-for-aws",
+      "version": "2.0.0",
+      "published": "2026-11-18T15:36:11.823016Z",
+      "maintainers": [
+        "Amazon Web Services, MCP Proxy for AWS"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "aws-devops-agent/mcp.json",
+      "server": "aws-devops-agent-sigv4",
+      "ecosystem": "pypi",
+      "package": "mcp-proxy-for-aws",
+      "version": "2.0.0",
+      "published": "2026-11-18T15:36:11.823016Z",
+      "maintainers": [
+        "Amazon Web Services, MCP Proxy for AWS"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "aws-devops-agent/mcp.json",
+      "server": "aws-mcp",
+      "ecosystem": "pypi",
+      "package": "mcp-proxy-for-aws",
+      "version": "2.0.0",
+      "published": "2026-11-18T15:36:11.823016Z",
+      "maintainers": [
+        "Amazon Web Services, MCP Proxy for AWS"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "aws-healthomics/mcp.json",
+      "server": "aws-healthomics",
+      "ecosystem": "pypi",
+      "package": "awslabs.aws-healthomics-mcp-server",
+      "version": "0.1.8",
+      "published": "2026-11-17T22:12:41.714544Z",
+      "maintainers": [
+        "Amazon Web Services"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "aws-infrastructure-as-code/mcp.json",
+      "server": "awslabs.aws-iac-mcp-server",
+      "ecosystem": "pypi",
+      "package": "awslabs.aws-iac-mcp-server",
+      "version": "1.0.27",
+      "published": "2026-11-17T22:14:17.756040Z",
+      "maintainers": [
+        "Amazon Web Services"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "aws-mcp/mcp.json",
+      "server": "aws-mcp",
+      "ecosystem": "pypi",
+      "package": "mcp-proxy-for-aws",
+      "version": "2.0.0",
+      "published": "2026-11-18T15:36:11.823016Z",
+      "maintainers": [
+        "Amazon Web Services, MCP Proxy for AWS"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "aws-observability/mcp.json",
+      "server": "awslabs.aws-documentation-mcp-server",
+      "ecosystem": "pypi",
+      "package": "awslabs.aws-documentation-mcp-server",
+      "version": "1.2.6",
+      "published": "2026-11-17T22:12:41.045409Z",
+      "maintainers": [
+        "Amazon Web Services"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "aws-observability/mcp.json",
+      "server": "awslabs.cloudtrail-mcp-server",
+      "ecosystem": "pypi",
+      "package": "awslabs.cloudtrail-mcp-server",
+      "version": "0.1.2",
+      "published": "2026-11-17T22:35:05.027418Z",
+      "maintainers": [
+        "Amazon Web Services"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "aws-observability/mcp.json",
+      "server": "awslabs.cloudwatch-applicationsignals-mcp-server",
+      "ecosystem": "pypi",
+      "package": "awslabs.cloudwatch-applicationsignals-mcp-server",
+      "version": "0.2.2",
+      "published": "2026-11-17T22:35:08.804427Z",
+      "maintainers": [
+        "Amazon Web Services"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "aws-observability/mcp.json",
+      "server": "awslabs.cloudwatch-mcp-server",
+      "ecosystem": "pypi",
+      "package": "awslabs.cloudwatch-mcp-server",
+      "version": "0.3.2",
+      "published": "2026-11-17T23:22:44.943234Z",
+      "maintainers": [
+        "Amazon Web Services"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "aws-observability/mcp.json",
+      "server": "awslabs.prometheus-mcp-server",
+      "ecosystem": "pypi",
+      "package": "awslabs.prometheus-mcp-server",
+      "version": "0.3.3",
+      "published": "2026-11-17T23:47:54.278972Z",
+      "maintainers": [
+        "Amazon Web Services"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "aws-sam/mcp.json",
+      "server": "awslabs.aws-serverless-mcp-server",
+      "ecosystem": "pypi",
+      "package": "awslabs.aws-serverless-mcp-server",
+      "version": "0.2.2",
+      "published": "2026-11-17T22:35:06.726302Z",
+      "maintainers": [
+        "Amazon Web Services"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "aws-transform/mcp.json",
+      "server": "aws-transform-mcp",
+      "ecosystem": "pypi",
+      "package": "awslabs.aws-transform-mcp-server",
+      "version": "0.2.5",
+      "published": "2026-11-17T22:33:12.139331Z",
+      "maintainers": [
+        "Amazon Web Services"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "cloud-architect/mcp.json",
+      "server": "awsapi",
+      "ecosystem": "pypi",
+      "package": "awslabs.aws-api-mcp-server",
+      "version": "1.6.1",
+      "published": "2026-11-17T22:14:11.869753Z",
+      "maintainers": [
+        "Amazon Web Services"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "cloud-architect/mcp.json",
+      "server": "awspricing",
+      "ecosystem": "pypi",
+      "package": "awslabs.aws-pricing-mcp-server",
+      "version": "1.1.2",
+      "published": "2026-11-17T22:31:53.833914Z",
+      "maintainers": [
+        "Amazon Web Services"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "kiro-support/mcp.json",
+      "server": "aws-mcp",
+      "ecosystem": "pypi",
+      "package": "mcp-proxy-for-aws",
+      "version": "2.0.0",
+      "published": "2026-11-18T15:36:11.823016Z",
+      "maintainers": [
+        "Amazon Web Services, MCP Proxy for AWS"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "kiro-support/mcp.json",
+      "server": "awslabs.aws-support-mcp-server",
+      "ecosystem": "pypi",
+      "package": "awslabs.aws-support-mcp-server",
+      "version": "0.1.24",
+      "published": "2026-11-17T22:33:30.287594Z",
+      "maintainers": [
+        "Amazon Web Services"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "migration-to-aws/mcp.json",
+      "server": "awspricing",
+      "ecosystem": "pypi",
+      "package": "awslabs.aws-pricing-mcp-server",
+      "version": "1.1.2",
+      "published": "2026-11-17T22:31:53.833914Z",
+      "maintainers": [
+        "Amazon Web Services"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "saas-builder/mcp.json",
+      "server": "awslabs.aws-serverless-mcp",
+      "ecosystem": "pypi",
+      "package": "awslabs.aws-serverless-mcp-server",
+      "version": "0.2.2",
+      "published": "2026-11-17T22:35:06.726302Z",
+      "maintainers": [
+        "Amazon Web Services"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "saas-builder/mcp.json",
+      "server": "awslabs.dynamodb-mcp-server",
+      "ecosystem": "pypi",
+      "package": "awslabs.dynamodb-mcp-server",
+      "version": "2.1.11",
+      "published": "2026-11-17T23:24:30.342603Z",
+      "maintainers": [
+        "Amazon Web Services"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "spark-troubleshooting-agent/mcp.json",
+      "server": "sagemaker-unified-studio-mcp-code-rec",
+      "ecosystem": "pypi",
+      "package": "mcp-proxy-for-aws",
+      "version": "2.0.0",
+      "published": "2026-11-18T15:36:11.823016Z",
+      "maintainers": [
+        "Amazon Web Services, MCP Proxy for AWS"
+      ]
+    },
+    {
+      "repo": "kirodotdev/powers",
+      "file": "spark-troubleshooting-agent/mcp.json",
+      "server": "sagemaker-unified-studio-mcp-troubleshooting",
+      "ecosystem": "pypi",
+      "package": "mcp-proxy-for-aws",
+      "version": "2.0.0",
+      "published": "2026-11-18T15:36:11.823016Z",
+      "maintainers": [
+        "Amazon Web Services, MCP Proxy for AWS"
+      ]
+    },
+    {
+      "repo": "praveenc/kiro-powers",
+      "file": "mcp-maker/mcp.json",
+      "server": "mcp-server-builder",
+      "ecosystem": "pypi",
+      "package": "mcp-server-builder",
+      "version": "0.2.0",
+      "published": "2025-12-08T21:08:24.879341Z",
+      "maintainers": [
+        ""
+      ]
+    }
+  ]
+}
