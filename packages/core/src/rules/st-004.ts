@@ -15,7 +15,9 @@ const CONFIG_FILES = [
   /\.kiro\/steering\b/,
   /\.vscode\/tasks\.json\b/,
   /\.vscode\/settings\.json\b/,
-  /settings\.json\b/,
+  // Bare settings.json only; a path under another tool's dir (e.g. ~/.aws/x/) is not agent config.
+  /(?<![\w.-]\/)settings\.json\b/,
+  /\.(?:claude|cursor)\/settings\.json\b/,
   /\.kiro\/specs\b/,
 ];
 

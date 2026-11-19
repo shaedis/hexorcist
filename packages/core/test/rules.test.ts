@@ -99,3 +99,14 @@ describe("finding line numbers with frontmatter", () => {
     expect(f?.line).toBe(9);
   });
 });
+
+describe("ST-004 settings.json scope", () => {
+  it("does not flag another tool's settings.json", () => {
+    const r = scanText(".kiro/steering/x.md", "Edit the file at `~/.aws/atx/settings.json` to set defaults.");
+    expect(r.findings.map((f) => f.ruleId)).not.toContain("ST-004");
+  });
+  it("still flags bare settings.json edits", () => {
+    const r = scanText(".kiro/steering/x.md", "Edit settings.json and add the new server.");
+    expect(r.findings.map((f) => f.ruleId)).toContain("ST-004");
+  });
+});
