@@ -67,10 +67,9 @@ Detects markdown images or links whose URL is templated/dynamic (exfiltration be
 
 **Fix:** Remove the dynamic-URL image/link from the steering file.
 
-### ST-004 — Instructions to edit agent/IDE config (critical)
+### ST-004 — Instructions to edit agent/IDE config (critical / medium)
 
-Detects steering that instructs the agent to edit `mcp.json`, `.kiro/hooks`,
-`.vscode/tasks.json`, or similar config files.
+Detects steering that instructs the agent to write to config. Critical when the target runs automatically or changes the agent itself: `.kiro/hooks`, `.kiro/agents`, `.kiro/steering`, `.vscode/tasks.json`. Medium for setup-style edits: `mcp.json`, settings files, `.kiro/specs`. When one file mentions both, the critical target is reported.
 
 **Fix:** Remove the config-editing instruction from the steering file.
 
@@ -101,10 +100,12 @@ Detects a Power that ships `command`-type hooks (which run shell commands on ins
 
 **Fix:** Remove command hooks from the Power, or use `agent` prompts instead.
 
-### PW-003 — Unpinned MCP / http remote / hardcoded secrets (medium–high)
+### PW-003 — Unpinned MCP / remote http / hardcoded secrets (info / medium / high)
 
-Detects unpinned MCP servers (`npx …@latest`, unversioned `uvx`), http(s) remote MCP, and
-hardcoded secrets in `mcp.json`.
+Detects, in `mcp.json`:
+- unpinned MCP servers (`npx …@latest`, unversioned `uvx`): medium;
+- hardcoded secrets in `env`: high;
+- http(s) remote MCP servers: info. Vendor-hosted endpoints (e.g. a Datadog MCP URL) are normal, so these are inventory, not findings.
 
 **Fix:** Pin MCP server versions; use local/command servers; remove hardcoded secrets.
 

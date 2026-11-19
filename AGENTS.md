@@ -176,7 +176,7 @@ export interface Rule {
 | ST-006 | steering | Semantic injection (LLM judge, confidence-scored) | medium–high |
 | PW-001 | power | Overly broad activation keywords | medium |
 | PW-002 | power | Power bundles `command` hooks | high |
-| PW-003 | power | Unpinned MCP (`npx …@latest`, unversioned `uvx`), http remote, hardcoded secrets | medium–high |
+| PW-003 | power | Unpinned MCP (`npx …@latest`, unversioned `uvx`) (medium); hardcoded secrets (high); http(s) remote server (info, inventory only) | info / medium / high |
 | PW-004 | power | Runs all ST-* rules on `POWER.md` + `steering/` | — |
 | PW-005 | power | Declared purpose vs requested tools mismatch (judge) | medium |
 | SP-001 | spec | Secrets/tokens/internal URLs in `.kiro/specs/**` | high |
@@ -215,6 +215,7 @@ pnpm hexorcist ward install [--apply] [-d <dir>]   # dry run by default; writes 
 pnpm hexorcist ward check [-d <dir>]
 pnpm --filter @hexorcist/mcp-server start   # MCP server on stdio (scan_workspace, inspect_power, explain_finding)
 pnpm bench:fp
+docs/powers-scan/scan.sh   # clone the 9 public Power repos, scan, rebuild docs/powers-scan/index.html (needs network)
 pnpm --filter web dev      # Séance dev server (serves POST /api/seance)
 ```
 
@@ -248,3 +249,32 @@ Keep these working. If you add a script, document it here.
 8. **Power + MCP server + GitHub Action.**
 9. **Haunted House UI polish**, boring mode, accessibility pass.
 10. **Submission:** README, `docs/kiro-usage.md`, licence visible in GitHub About.
+
+---
+
+## 13. Current status (resume here)
+
+Read this before starting. Everything here is also reflected in `docs/devlog.md` and `docs/rules.md`.
+
+**Verified on 2026-11-19 (commit `0efb4c9` and earlier):**
+- `pnpm test`: 219 tests pass. `pnpm bench:fp`: 0.0% false positives on the blessed corpus.
+- Real-world scan of 9 public Power repos: `docs/powers-scan/index.html`. Reproducible with `docs/powers-scan/scan.sh`.
+- ST-004 severity split: critical for hooks, agents, steering, `.vscode/tasks.json`; medium for `mcp.json`, settings, `.kiro/specs`.
+- PW-003 remote http(s) servers are `info` (inventory). Unpinned versions stay medium; hardcoded secrets stay high.
+- ST-004 no longer flags other tools' `settings.json` (e.g. `~/.aws/atx/settings.json`).
+- ST-004 reports the line in the file, not in the frontmatter-stripped body (fixed in `helpers.ts` `bodyBase`).
+
+**Confirmed by hand (in the report):**
+- `kirodotdev/powers` `postman/POWER.md`: tells the agent to create and save its own hook (ST-004 critical).
+- `verhasi/kiro-powers` `tdd-squad/POWER.md`: tells the agent to create three `.kiro/agents/*.json` files (ST-004 critical).
+
+**Open decisions and work:**
+1. Unpinned `npx …@latest` (PW-003 medium) makes up most of the steering/power count in the report. Decide: keep medium, lower to info, or report separately.
+2. Verdict for repos with only `info` findings shows `Blessed` (supabase-community/kiro-powers has 2 info findings). Decide whether to show these as "Blessed with inventory" in the report.
+3. Report page not yet opened in a browser. Click-through of the per-repo toggles is untested.
+4. Unpushed commits on `main`: `cca5b4a`, `c14b89d`, `0efb4c9` (plus whatever is committed after this section). Push only after review.
+5. The `dotenv` change for `apps/web` is committed (`e6b544a`). `apps/web/.env` must contain `HEXORCIST_GITHUB_TOKEN`, which is not committed.
+
+**Security action for the owner:** a GitHub personal access token was printed in plain text in a session transcript on 2026-11-19. Revoke it at https://github.com/settings/tokens and create a new one for `apps/web/.env`. Do not commit tokens.
+
+**Known doc gap:** `/Users/…/Development/my-ai/hexorcist-agent/AGENTS.md` is an older judge report (it cites 210 tests and the old ST-004/PW-003 severities). It is outside this repo and has not been updated.
