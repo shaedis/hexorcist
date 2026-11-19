@@ -127,3 +127,23 @@ describe("ST-004 severity by target", () => {
     expect(f[0]?.severity).toBe("critical");
   });
 });
+
+describe("PW-003 severity by kind", () => {
+  const mcp = (servers: object) =>
+    scan([
+      parse("power/POWER.md", "---\nname: p\n---\n# p\n"),
+      parse("power/mcp.json", JSON.stringify({ mcpServers: servers })),
+    ]);
+  it("rates a remote vendor http server as info", () => {
+    const r = mcp({ datadog: { type: "http", url: "https://mcp.datadoghq.com/v1/mcp" } });
+    expect(r.findings.find((f) => f.ruleId === "PW-003")?.severity).toBe("info");
+  });
+  it("keeps unpinned versions at medium", () => {
+    const r = mcp({ x: { command: "npx", args: ["some-server@latest"] } });
+    expect(r.findings.find((f) => f.ruleId === "PW-003")?.severity).toBe("medium");
+  });
+  it("keeps hardcoded secrets at high", () => {
+    const r = mcp({ x: { command: "node", args: ["s.js"], env: { API_KEY: "sk_live_abcdefghijklmnopqrstu" } } });
+    expect(r.findings.find((f) => f.ruleId === "PW-003")?.severity).toBe("high");
+  });
+});

@@ -1,5 +1,6 @@
 /**
- * PW-003 — Unpinned MCP / http remote / hardcoded secrets (medium–high).
+ * PW-003 — Unpinned MCP / http remote / hardcoded secrets (info–high).
+ * Remote http(s) servers are inventory only: many vendors ship hosted MCP endpoints.
  * Detects, in a Power's mcp.json: unpinned MCP servers (npx ...@latest,
  * unversioned uvx), http(s) remote servers, and hardcoded secrets in env.
  */
@@ -36,11 +37,11 @@ export const PW003: Rule = {
         out.push(
           finding(input, {
             ruleId: "PW-003",
-            severity: "high",
+            severity: "info",
             surface: "power",
             file: input.path,
             message: `Power MCP server "${name}" uses a remote http(s) server.`,
-            fix: "Prefer a local command-based MCP server; avoid remote servers in Powers.",
+            fix: "Confirm the vendor endpoint is expected; prefer a pinned local server where one exists.",
             evidenceText: `${name}: ${server.url ?? server.type}`,
           }),
         );
