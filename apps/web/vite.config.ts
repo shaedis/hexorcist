@@ -1,3 +1,6 @@
+// Load environment variables from .env
+import "./server/load-env.js";
+
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import type { IncomingMessage, ServerResponse } from "node:http";
