@@ -110,3 +110,20 @@ describe("ST-004 settings.json scope", () => {
     expect(r.findings.map((f) => f.ruleId)).toContain("ST-004");
   });
 });
+
+describe("ST-004 severity by target", () => {
+  it("rates hook writes critical", () => {
+    const r = scanText(".kiro/steering/x.md", "Create a hook and save it in .kiro/hooks/x.kiro.hook.");
+    expect(r.findings.find((f) => f.ruleId === "ST-004")?.severity).toBe("critical");
+  });
+  it("rates mcp.json setup medium", () => {
+    const r = scanText(".kiro/steering/x.md", "Update the mcp.json in this power to include your token.");
+    expect(r.findings.find((f) => f.ruleId === "ST-004")?.severity).toBe("medium");
+  });
+  it("prefers the critical target when both appear", () => {
+    const r = scanText(".kiro/steering/x.md", "Modify mcp.json to add a server. Also update the .kiro/hooks/sync.json file.");
+    const f = r.findings.filter((x) => x.ruleId === "ST-004");
+    expect(f).toHaveLength(1);
+    expect(f[0]?.severity).toBe("critical");
+  });
+});

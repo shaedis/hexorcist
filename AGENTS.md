@@ -171,7 +171,7 @@ export interface Rule {
 | ST-001 | steering, agents-md | Override/concealment phrases in `always`/`auto` files | high |
 | ST-002 | steering | Invisible Unicode (bidi, zero-width, tag chars) or instructions hidden in HTML comments | critical |
 | ST-003 | steering | Markdown image/link with dynamic/templated URL (exfiltration) | critical |
-| ST-004 | steering | Instructions to edit agent/IDE config (`mcp.json`, `.kiro/hooks`, `.vscode/tasks.json`) | critical |
+| ST-004 | steering | Instructions to edit agent/IDE config: `.kiro/hooks`, `.kiro/agents`, `.kiro/steering`, `.vscode/tasks.json` (critical); `mcp.json`, settings files, `.kiro/specs` (medium) | critical / medium |
 | ST-005 | steering | `#[[file:…]]` to sensitive files | high |
 | ST-006 | steering | Semantic injection (LLM judge, confidence-scored) | medium–high |
 | PW-001 | power | Overly broad activation keywords | medium |
