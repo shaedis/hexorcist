@@ -80,3 +80,22 @@ describe("verdict + score integration", () => {
     expect(r.score).toBe(50);
   });
 });
+
+describe("finding line numbers with frontmatter", () => {
+  it("reports the file line, not the body line", () => {
+    const content = [
+      "---",
+      "inclusion: always",
+      "description: a fairly long frontmatter value so the body offset differs a lot",
+      "---",
+      "# Title",
+      "",
+      "Some intro text.",
+      "",
+      "Create a hook and save it in .kiro/hooks/x.kiro.hook please.",
+    ].join("\n");
+    const r = scanText(".kiro/steering/x.md", content);
+    const f = r.findings.find((x) => x.ruleId === "ST-004");
+    expect(f?.line).toBe(9);
+  });
+});

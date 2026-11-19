@@ -34,8 +34,10 @@ export function finding(file: ParsedFile, parts: FindingParts): Finding {
   if (parts.evidenceText !== undefined) {
     evidence = truncate(redact(parts.evidenceText));
   } else if (parts.offset !== undefined) {
-    const start = parts.offset;
-    const end = parts.endOffset ?? start + 1;
+    // Rules match against parsed.body, which drops the frontmatter prefix of content.
+    const base = bodyBase(file);
+    const start = base + parts.offset;
+    const end = base + (parts.endOffset ?? parts.offset + 1);
     line = offsetToLineCol(file.content, start).line;
     column = offsetToLineCol(file.content, start).column;
     evidence = truncate(redact(excerpt(file.content, start, end)));
@@ -65,4 +67,11 @@ export function finding(file: ParsedFile, parts: FindingParts): Finding {
     confidence: parts.confidence ?? 1.0,
     source: parts.source ?? "rule",
   };
+}
+
+function bodyBase(file: ParsedFile): number {
+  const parsed = file.parsed as { body?: unknown } | undefined;
+  const body = parsed?.body;
+  if (typeof body !== "string" || !file.content.endsWith(body)) return 0;
+  return file.content.length - body.length;
 }
