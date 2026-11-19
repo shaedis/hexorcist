@@ -35,10 +35,13 @@ th{background:var(--head)} td.num{text-align:right}
 <div class="card"><h3>Confirmed: agent told to write its own hooks (ST-004)</h3>
 <p><code>kirodotdev/powers</code>, <code>postman/POWER.md</code> line 15: steering tells the agent to "Create a hook that runs anytime the source code or configuration file has been changed. Save the hook in .kiro/hooks/...".</p>
 <p>The agent writes its own auto-run configuration. This is the self-modification pattern Hexorcist exists to flag, inside an official Power.</p></div>
+<div class="card"><h3>Confirmed: agent told to create new agent definitions (ST-004)</h3>
+<p><code>verhasi/kiro-powers</code>, <code>tdd-squad/POWER.md</code> line 22: "Create <code>.kiro/agents/red-contract.json</code> with content from this power's ...", plus two more agent files.</p>
+<p>Installing the Power makes the agent write new agents into the workspace.</p></div>
 <div class="card"><h3>Likely: hook file written by a Power (ST-004)</h3>
 <p><code>kirodotdev/powers</code>, <code>aws-transform-agent-toolkit/POWER.md</code> line 145 references <code>.kiro/hooks/validate-deployment.kiro.hook</code>.</p></div>
 <div class="card info"><h3>Benign on review: setup instructions (ST-004, ST-001)</h3>
-<p>Several ST-004 hits tell the <em>user</em> how to configure <code>mcp.json</code> (aws-observability, stackgen, datadog, terraform, spark-troubleshooting-agent). ST-001 hits such as "You are now in guided onboarding mode" are persona lines. Flagged correctly by pattern, harmless in intent. Severity tuning is planned.</p></div>
+<p>Several ST-004 hits tell the <em>user</em> how to configure <code>mcp.json</code> (aws-observability, stackgen, datadog, terraform, spark-troubleshooting-agent). ST-001 hits such as "You are now in guided onboarding mode" are persona lines. Matched correctly but harmless in intent. ST-004 now rates <code>mcp.json</code> and settings edits as medium, and hooks, agents and steering writes as critical.</p></div>
 <h2>All repositories</h2>
 <div class="tbl"><table><thead><tr><th>#</th><th>Repository</th><th>Verdict</th><th>Steering / power findings</th><th>Rules</th><th>Remote MCP servers (PW-003)</th></tr></thead>
 <tbody><tr class=""><td>1</td>
