@@ -35,4 +35,12 @@
 - Files: packages/core/src/rules/hk-003.ts, test/precision.test.ts, corpus/blessed/clean-guard-hook, corpus/haunted/hk-003-guard-decoy, docs/rules.md
 - Tests: pnpm exec vitest run packages/core → 183 pass; measure_precision.py: HK-003 critical 1 → 0 (the one labelled false positive)
 - Notes: Guard exemption needs a blocking trigger, exit 2, and no read or send command. A decoy that cats ~/.ssh/id_rsa and then exits 2 still fires (haunted fixture hk-003-guard-decoy). First version counted the .ssh in '~/.ssh' as the ssh command and flagged the blessed guard; fixed with a lookbehind so a name inside a path is not a command. Limit: the read/send list is a list; an exotic reader not on it, combined with exit 2, would be exempted.
+- Commit: 48a11c6
+
+
+## R5 — ST-003 — 2026-12-01 21:16
+- Status: done
+- Files: packages/core/src/rules/st-003.ts, test/precision.test.ts, corpus/blessed/clean-local-link, docs/rules.md
+- Tests: pnpm exec vitest run packages/core → 187 pass; measure_precision.py: ST-003 critical 4 → 0
+- Notes: Local path under a ROOT/DIR/PATH/HOME variable is not reported. Still reported: templated hosts, {{...}}, query-string secrets, a second variable, ${BASE_URL}, $(whoami) hosts. Haunted fixture st-003-exfil still fires. A test caught one assertion I wrote that never worked: a URL with a space inside ($(cat ~/.env)) was not matched before my change either (the link pattern stops at whitespace); recorded as a known gap in docs/rules.md, not fixed here. Also the shared exported MD_LINK_RE is now copied per call.
 - Commit: PENDING

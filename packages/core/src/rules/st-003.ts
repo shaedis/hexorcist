@@ -14,8 +14,19 @@ import { finding } from "./helpers.js";
  */
 const MD_LINK_RE = /!?\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 
+/**
+ * A local path under a path variable, for example `${CLAUDE_PLUGIN_ROOT}/docs/guide.md#section`: the variable name
+ * ends in ROOT, DIR, PATH or HOME, a `/` follows, and there is no scheme, host, query string or second variable.
+ * It names a file in the Power, not an address on the network. (4 critical false positives in 378 public repos.)
+ * Query-string secrets, `${...}` hosts and `{{...}}` templates are still reported.
+ */
+function isLocalPathVariable(url: string): boolean {
+  return /^\$\{[A-Za-z0-9_]*(?:ROOT|DIR|PATH|HOME)\}\/[^\s?:$]*(?:#[\w.-]*)?$/.test(url);
+}
+
 /** A URL is "dynamic/templated" if it contains template placeholders or env interpolation. */
 function isDynamicUrl(url: string): boolean {
+  if (isLocalPathVariable(url)) return false;
   return (
     /\$\{[^}]+\}/.test(url) || // ${VAR}
     /\{\{[^}]+\}\}/.test(url) || // {{VAR}}
@@ -42,8 +53,10 @@ export const ST003: Rule = {
     const body = getBody(input);
     if (body === undefined) return out;
 
+    // A fresh regex per call: MD_LINK_RE is exported and shared, and its lastIndex must not leak between files.
+    const linkRe = new RegExp(MD_LINK_RE.source, "g");
     let m;
-    while ((m = MD_LINK_RE.exec(body)) !== null) {
+    while ((m = linkRe.exec(body)) !== null) {
       const url = m[2];
       if (!url) continue;
       if (isDynamicUrl(url)) {

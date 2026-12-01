@@ -79,7 +79,15 @@ invisible character outside those contexts, and four or more zero-width characte
 
 ### ST-003 — Markdown image/link with dynamic URL (critical)
 
-Detects markdown images or links whose URL is templated/dynamic (exfiltration beacon).
+Detects markdown images or links whose URL is templated/dynamic (exfiltration beacon): `${VAR}`, `{{VAR}}`, `$(...)`,
+or a query string carrying `token=`, `secret=`, `key=` and similar.
+
+Not reported: a local path under a path variable, for example `${CLAUDE_PLUGIN_ROOT}/docs/guide.md#section` (the
+variable name ends in ROOT, DIR, PATH or HOME, then `/`, no scheme, query or second variable). It names a file in the
+Power, not an address. In 378 public repos all 4 critical hits were this form.
+
+Known gap (not new): the link pattern stops at whitespace, so a URL with a space inside, such as `$(cat ~/.env)`,
+is not matched.
 
 **Fix:** Remove the dynamic-URL image/link from the steering file.
 
