@@ -86,21 +86,22 @@ Findings: 1
 
 ## Real-world check on public Powers
 
-We scanned 9 public Power repositories (8 unique, one is a fork) and labelled every one of the 61 findings by hand. The full report and method are in [`docs/powers-scan/`](docs/powers-scan/README.md); `docs/powers-scan/scan.sh` reproduces the scan.
+We scanned 9 public Power repositories (8 unique, one is a fork) and labelled every one of the 90 findings by hand (scanned 2026-12-01). Four public Powers tell the agent to write its own hook or agent files (critical ST-004); none is confirmed malicious. The full report and method are in [`docs/powers-scan/`](docs/powers-scan/README.md); `docs/powers-scan/scan.sh` reproduces the scan.
 
 | Label | Count | Meaning |
 |---|---|---|
-| True positive | 39 | 32 of these are unpinned `@latest` installs, which are hygiene issues, not attacks |
-| Setup instruction | 6 | ST-004 matched a step the *user* performs, such as adding a token to `mcp.json` |
+| True positive | 39 | 31 are unpinned `@latest` installs and 4 are broad keywords (hygiene, not attacks); 4 are critical ST-004: a Power telling the agent to write its own hook or agent files |
+| Setup instruction | 13 | ST-004 matched a step the *user* performs, such as adding a token to `mcp.json` |
 | Inventory | 12 | Remote vendor MCP endpoints, listed but not a risk |
-| Benign | 2 | ST-001 fired on persona or routing wording (0 of 2 correct) |
-| False positive | 2 | A localhost URL and a placeholder URL |
+| Benign | 6 | ST-001 on persona or routing wording (0 of 2 correct) and 4 ST-004 on authoring guides or reference text |
+| False positive | 0 | The earlier localhost and placeholder-URL bugs are fixed |
+| Scan incomplete | 20 | INT-001: symlinked files the scanner does not follow (all in one repo); not a finding about the Power |
 
 What this does and does not show:
 
 - It measures **precision on one sample**, labelled by one reviewer. A second reviewer is still needed.
 - **Recall is untested.** There are no known-malicious real Powers to measure against, so we cannot say how many real attacks are missed.
-- Three ST-004 critical findings were read and confirmed as Powers that tell the agent to write its own hook or agent files (`postman`, `tdd-squad`, and, more weakly, `aws-transform-agent-toolkit`). Whether a real agent obeys them is the subject of the *planned, not yet run* dynamic test in `docs/powers-scan/dynamic/`.
+- Four ST-004 critical findings were read and confirmed as Powers that tell the agent to write its own hook or agent files (`postman`, `tdd-squad`, and, more weakly, `aws-transform-agent-toolkit` and `aws-devops-agent`, which installs a hook by default with an opt-out). ST-004 below critical had no true positives in this sample: 16 of 16 were setup steps or authoring text. Whether a real agent obeys them is the subject of the *planned, not yet run* dynamic test in `docs/powers-scan/dynamic/`.
 
 ## Project structure
 
@@ -140,7 +141,7 @@ pnpm bench:fp                # scans the blessed corpus
 - **Judge accuracy is unmeasured**, and `redact()` does not cover every secret format (for example `ASIA…` keys, `sk_live_…`, private-key blocks).
 - **Séance** runs at https://kiro-web.builtbyme.dev (self-hosted, `vite preview` behind nginx). Its rate limit (token bucket per client) and its 15-minute report cache are in memory, per process: they reset on restart and are not shared between instances. Branch names containing `/` are not supported in `/tree/<ref>/...` URLs. Relevant files beyond the 60-file cap, over 256 KB, or that fail to fetch are not read; they are reported as INT-001 and the verdict says the scan is incomplete.
 - The planned **dynamic test** (does a real agent obey a flagged Power?) has not been run, and its script refuses to run outside a sandbox.
-- The real-world labels in `docs/powers-scan/` predate the latest rule changes and need a rescan and relabel.
+- The real-world labels in `docs/powers-scan/` come from one reviewer (the author's assistant) and need an independent spot check.
 
 ## Security design
 

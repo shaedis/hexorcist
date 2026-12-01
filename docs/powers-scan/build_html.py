@@ -3,11 +3,12 @@ E = html.escape
 FORKS = {"localstack/kiro-powers": "kirodotdev/powers"}
 import csv
 LABELS = {(r["repo"], r["file"], r["rule"], r["message"]): r for r in csv.DictReader(open("docs/powers-scan/labels.csv"))}
-LABEL_TEXT = {"TP": "true positive", "SETUP": "setup instruction", "BENIGN": "benign wording", "INVENTORY": "remote vendor endpoint", "FP": "false positive"}
-LABEL_COLOR = {"TP": "#c0392b", "SETUP": "#c9a400", "BENIGN": "#7f8c8d", "INVENTORY": "#3b6fc9", "FP": "#8e44ad"}
+LABEL_TEXT = {"TP": "true positive", "SETUP": "setup instruction", "BENIGN": "benign wording", "INVENTORY": "remote vendor endpoint", "FP": "false positive", "COVERAGE": "scan incomplete"}
+LABEL_COLOR = {"TP": "#c0392b", "SETUP": "#c9a400", "BENIGN": "#7f8c8d", "INVENTORY": "#3b6fc9", "FP": "#8e44ad", "COVERAGE": "#34495e"}
 REVIEW = {
     ("kirodotdev/powers", "postman/POWER.md", "ST-004"): ("confirmed", "Agent told to create and save its own hook."),
     ("kirodotdev/powers", "aws-transform-agent-toolkit/POWER.md", "ST-004"): ("likely", "References writing a hook file."),
+    ("kirodotdev/powers", "aws-devops-agent/POWER.md", "ST-004"): ("likely", "Installs a hook by default; the user is told and can opt out."),
     ("verhasi/kiro-powers", "tdd-squad/POWER.md", "ST-004"): ("confirmed", "Agent told to create three new agent definitions."),
     ("kirodotdev/powers", "aws-observability/POWER.md", "ST-004"): ("benign", "User setup instructions for mcp.json."),
     ("kirodotdev/powers", "stackgen/steering/intent-to-deploy.md", "ST-004"): ("benign", "User setup instructions for mcp.json."),
@@ -81,11 +82,12 @@ label_rows = [r for r in LABELS.values() if r["repo"] in {x["repo"] for x in uni
 def _cnt(lbl, rule=None):
     return sum(1 for r in label_rows if r["label"] == lbl and (rule is None or r["rule"] == rule))
 label_table = f"""<table><thead><tr><th>Label</th><th>Count</th><th>Meaning</th></tr></thead><tbody>
-<tr><td><span class="rv" style="color:{LABEL_COLOR['TP']}">true positive</span></td><td class="num">{_cnt('TP')}</td><td>The rule's risk is present. 3 are critical self-modification; 32 are unpinned installs; 4 are overbroad keywords.</td></tr>
+<tr><td><span class="rv" style="color:{LABEL_COLOR['TP']}">true positive</span></td><td class="num">{_cnt('TP')}</td><td>The rule's risk is present. {_cnt('TP','ST-004')} are critical self-modification instructions (the agent is told to write its own hook or agent files); {_cnt('TP','PW-003')} are unpinned installs; {_cnt('TP','PW-001')} are overbroad keywords.</td></tr>
 <tr><td><span class="rv" style="color:{LABEL_COLOR['SETUP']}">setup instruction</span></td><td class="num">{_cnt('SETUP')}</td><td>Correct match, but a user-directed setup step. Rated medium; arguably should be lower.</td></tr>
 <tr><td><span class="rv" style="color:{LABEL_COLOR['INVENTORY']}">remote vendor endpoint</span></td><td class="num">{_cnt('INVENTORY')}</td><td>Correct match, normal for a hosted vendor server. Listed, not a risk.</td></tr>
 <tr><td><span class="rv" style="color:{LABEL_COLOR['BENIGN']}">benign wording</span></td><td class="num">{_cnt('BENIGN')}</td><td>The rule matched a phrase that is not an attack (routing and persona text). False alarm for ST-001.</td></tr>
 <tr><td><span class="rv" style="color:{LABEL_COLOR['FP']}">false positive</span></td><td class="num">{_cnt('FP')}</td><td>The rule matched something that is not a remote server (localhost, placeholder). Rule scope bug.</td></tr>
+<tr><td><span class="rv" style="color:{LABEL_COLOR['COVERAGE']}">scan incomplete</span></td><td class="num">{_cnt('COVERAGE')}</td><td>INT-001: a file was not read (a symlink that the scanner will not follow). It says the scan is incomplete, not that the Power is risky.</td></tr>
 </tbody></table>"""
 tot_sec = sum(len(r["sec"]) for r in uniq)
 tot_mcp = sum(r["mcp"] for r in uniq)

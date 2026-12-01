@@ -3,7 +3,7 @@
 `index.html` is a static report of Hexorcist scans of public Kiro Power repositories.
 Open it in a browser; click a repository row to see its findings.
 
-> **Stale after rule changes.** `labels.csv` and `index.html` were produced by the earlier ST-004 and PW-003 rules. The rules have since changed (ST-004 severity ladder, PW-003 http/https handling, SKILL.md and agent files now parsed). The current build gives 71 findings on these repos instead of 61: 10 more ST-004 findings, 2 fewer PW-003 inventory items, none labelled yet. Rerun `scan.sh` and label the new findings before quoting these numbers.
+> Scanned and labelled on 2026-12-01 with the rules at that date (90 findings, 8 unique repos). The labels were applied by one reviewer, the author's assistant; the four critical findings and the new labels still need an independent spot check. If the rules change again, rerun `scan.sh` and relabel.
 
 ## Regenerate
 
