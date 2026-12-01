@@ -71,4 +71,4 @@
 - Notes: HTTP 402 is Payment Required: the account behind the key has no credit or quota (my reading; the endpoint gave no other detail and the client never records response bodies). I can not fix that. Two bug fixes found by this run: (1) the first run printed "Gate: FAIL" and wrote two report files although every call had failed; both files were deleted and are not evidence. The gate now returns NOT EVALUATED when any call failed, reports record failure kinds, and both commands exit 2 and write nothing when every call fails. (2) `bench:triage` printed 0% agreement for all-error rows; it now exits 2 with the failure kind. Tests added for both.
 - Gate: NOT EVALUATED. No runtime judge change.
 - Next: restore credit or quota for the key (or give another key), then run `pnpm --filter @hexorcist/cli bench:judge` and `bench:triage`.
-- Commit: PENDING
+- Commit: a145054
