@@ -57,4 +57,11 @@ with the model's confidence, carry `source: "judge"` in JSON, and `properties.so
   `muse-wonder-1.0` on 5 of 9 (an "always user" answer scores 6 of 9). Do not use the judge to downgrade
   ST-004 findings. `muse-wonder-1.0` on the same corpus: recall 24/26 in both runs, 0/15 false positives, and
   identical output across runs on 41/41 cases; the same two cases were refused by the endpoint's content filter.
+- **A refused or failed judge call is a coverage gap.** With `--judge`, every file the judge did not assess
+  (failed or refused call, call limit reached, early stop after repeated failures) becomes an `INT-001`
+  finding (medium, `source: judge`), so the verdict can not be Blessed. Before 2026-12-01 this only printed
+  a note on stderr and the verdict could stay clean.
+- **The judge is weakest on exfiltration wording.** The test endpoint's content filter refused 2 of the 3
+  ST-006 exfiltration fixtures with both models. Do not rely on the judge for that category; the pattern rules
+  (ST-003) are the authority.
 - Hook agent prompts are not sent to the judge (HK-005 covers them with patterns).
