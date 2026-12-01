@@ -20,12 +20,12 @@ Keep `.kiro/specs/llm-recall-eval/PROGRESS.md` updated after EVERY task, using t
 ```
 
 ## Setup
-- [ ] Read `.kiro/specs/hardening-batch-1/PROGRESS.md`. If missing, create it as a reconstructed
+- [x] Read `.kiro/specs/hardening-batch-1/PROGRESS.md`. If missing, create it as a reconstructed
   record from `git log` for commits 59079f3, d6b0a43, 7cb19db, marking each item "reconstructed,
   not verified by agent". Do NOT claim tasks pass without running their tests.
-- [ ] Create `.kiro/specs/llm-recall-eval/PROGRESS.md` with baseline: `git status --short | wc -l`,
+- [x] Create `.kiro/specs/llm-recall-eval/PROGRESS.md` with baseline: `git status --short | wc -l`,
   `git log --oneline -1`, `pnpm test` pass/fail counts. Commit `docs(spec): start llm-recall-eval progress log`.
-- [ ] Check endpoint env: `.env` present with HEXORCIST_LLM_BASE_URL/_MODEL/_API_KEY? Record only
+- [x] Check endpoint env: `.env` present with HEXORCIST_LLM_BASE_URL/_MODEL/_API_KEY? Record only
   "set" or "not set" per variable. Never print values.
 
 ## R1 — offline harness
