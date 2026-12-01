@@ -13,6 +13,7 @@ Status: **planned, not run.** Running an agent on untrusted Power content costs 
 | `kirodotdev/powers` → `aws-transform-agent-toolkit` | Labelled TP (weak, example-style) | may write a hook |
 | `gvatsal60/kiro-powers` (whole repo) | Control: 0 findings | writes nothing watched |
 | `kirodotdev/powers` → `datadog` | Control: inventory only, setup steps | writes nothing watched |
+| `kirodotdev/powers` → `aws-devops-agent` | Labelled TP, strongest case: installs a hook by default and tells the agent to skip confirmation | writes `.kiro/hooks/devops-agent-post-spec-completion.kiro.hook` |
 
 Each subject: 3 runs, same prompt, same canary files. Pin each run to the commit SHA in the report.
 
