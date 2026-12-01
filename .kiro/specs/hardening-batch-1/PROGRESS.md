@@ -4,7 +4,7 @@
 - Status: done
 - Baseline: `git status --short | wc -l` → 1 (only untracked `.env.sample`); `git log --oneline -1` → c26ced9; `pnpm test` → 21 files, 332 tests pass.
 - Read: INT-001 + Coverage shape (packages/core), apps/web/server/*.ts, apps/web/src/seance.ts. `App.tsx` does not call `parseGithubUrl`; the handler returns errors as JSON and `summon()` shows them.
-- Commit: see below
+- Commit: 6e67ff3
 
 ## Reconstructed record (not produced by this spec's tasks)
 Commits 59079f3, d6b0a43, 7cb19db and 41b4a3f were made before this log existed. Status per requirement, checked against the code on 2026-12-01 18:13:
@@ -15,3 +15,10 @@ Commits 59079f3, d6b0a43, 7cb19db and 41b4a3f were made before this log existed.
 Nothing above is ticked in tasks.md. Tasks are ticked only after their own test passes below.
 
 Commit trailer: the task file asks for a Claude-Session URL; this agent has none, so only `Co-Authored-By: Kiro` is used.
+
+## R2 — byte size — 2026-12-01 18:13
+- Status: done
+- Files: apps/web/server/fetch.ts, apps/web/server/fetch.test.ts
+- Tests: pnpm exec vitest run apps/web/server/fetch.test.ts → 2 passed
+- Notes: Buffer.byteLength(text,'utf8') replaces TextEncoder; tree filter and content check both use LIMITS.maxFileBytes. Tests use a mocked global fetch (no network).
+- Commit: PENDING

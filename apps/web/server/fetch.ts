@@ -79,7 +79,7 @@ export async function fetchRepoFiles(target: GithubTarget): Promise<FetchResult>
           controller.signal,
         );
         const text = await res.text();
-        if (new TextEncoder().encode(text).length > LIMITS.maxFileBytes) {
+        if (Buffer.byteLength(text, "utf8") > LIMITS.maxFileBytes) {
           unscanned.push({ path: p.slice(prefix.length), reason: "oversized" });
           return undefined;
         }

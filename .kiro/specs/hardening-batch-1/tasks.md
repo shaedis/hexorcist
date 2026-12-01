@@ -46,8 +46,8 @@ The master architect reviews progress from files, not chat. So:
 - [x] Read `packages/core` INT-001 and coverage shape; read `apps/web/server/*.ts`, `apps/web/src/App.tsx`.
 
 ## R2 — byte size
-- [ ] Switch per-file size check to `Buffer.byteLength(text, "utf8")` in `fetch.ts`.
-- [ ] Test: multi-byte file just over limit by bytes but under by chars is skipped; file under limit by bytes is kept.
+- [x] Switch per-file size check to `Buffer.byteLength(text, "utf8")` in `fetch.ts`.
+- [x] Test: multi-byte file just over limit by bytes but under by chars is skipped; file under limit by bytes is kept.
 
 ## R3 — ref parsing
 - [ ] Change `parseGithubUrl` to return `{ ok, target } | { ok: false, reason }`; reject refs with `/`, message per requirements.
