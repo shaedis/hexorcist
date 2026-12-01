@@ -40,10 +40,10 @@ The master architect reviews progress from files, not chat. So:
    "not run" with the reason. Never write "pass" for a command you did not run.
 
 ## Setup
-- [ ] Create `.kiro/specs/hardening-batch-1/PROGRESS.md` with the template header and baseline:
+- [x] Create `.kiro/specs/hardening-batch-1/PROGRESS.md` with the template header and baseline:
   `git status --short | wc -l`, `git log --oneline -1`, `pnpm test` pass/fail counts.
   Commit it as `docs(spec): start hardening-batch-1 progress log`.
-- [ ] Read `packages/core` INT-001 and coverage shape; read `apps/web/server/*.ts`, `apps/web/src/App.tsx`.
+- [x] Read `packages/core` INT-001 and coverage shape; read `apps/web/server/*.ts`, `apps/web/src/App.tsx`.
 
 ## R2 — byte size
 - [ ] Switch per-file size check to `Buffer.byteLength(text, "utf8")` in `fetch.ts`.

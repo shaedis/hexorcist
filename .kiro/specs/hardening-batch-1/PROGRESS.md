@@ -1,0 +1,17 @@
+# Progress — hardening-batch-1
+
+## Setup baseline — 2026-12-01 18:13
+- Status: done
+- Baseline: `git status --short | wc -l` → 1 (only untracked `.env.sample`); `git log --oneline -1` → c26ced9; `pnpm test` → 21 files, 332 tests pass.
+- Read: INT-001 + Coverage shape (packages/core), apps/web/server/*.ts, apps/web/src/seance.ts. `App.tsx` does not call `parseGithubUrl`; the handler returns errors as JSON and `summon()` shows them.
+- Commit: see below
+
+## Reconstructed record (not produced by this spec's tasks)
+Commits 59079f3, d6b0a43, 7cb19db and 41b4a3f were made before this log existed. Status per requirement, checked against the code on 2026-12-01 18:13:
+- R1: partial. Dropped files (count cap, size cap, truncated tree) become INT-001 via `coverage`. NOT done: priority selection; fetch failures are not reported.
+- R2: code done (byte length via TextEncoder, 7cb19db). No test yet.
+- R3: not done (`parseGithubUrl` still takes `parts[3]`).
+- R4: partial, differs from design. Fixed-window limiter exists; no cache; client key trusts loopback X-Forwarded-For (41b4a3f) instead of the `HEXORCIST_TRUST_PROXY` flag.
+Nothing above is ticked in tasks.md. Tasks are ticked only after their own test passes below.
+
+Commit trailer: the task file asks for a Claude-Session URL; this agent has none, so only `Co-Authored-By: Kiro` is used.
