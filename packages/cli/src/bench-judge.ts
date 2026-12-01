@@ -90,7 +90,7 @@ export async function benchJudge(o: BenchJudgeOptions): Promise<BenchJudgeOutcom
   for (let i = 1; i <= runCount; i++) {
     const report = await runBenchFromCorpus(corpusRoot, client, meta);
     // Every call failed: this says nothing about the model. Stop, write nothing, and say why.
-    if (!o.offline && report.rows.length > 0 && report.casesWithFailures === report.rows.length) {
+    if (!o.offline && report.totalCalls > 0 && report.failedCalls === report.totalCalls) {
       const hint = report.failureKinds.some((k) => k.endsWith("402")) ? " HTTP 402 usually means the account has no credit or quota." : "";
       return {
         code: 2,

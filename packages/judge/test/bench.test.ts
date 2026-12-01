@@ -99,7 +99,12 @@ describe("metrics", () => {
     };
     const r = await runBench(cases(), paymentRequired, meta, { maxConsecutiveFailures: 100 });
     expect(r.failureKinds).toEqual(["http 402"]);
-    expect(r.rows.every((x) => x.failureKinds.includes("http 402"))).toBe(true);
+    // Cases with nothing for the judge to assess make no call, so they cannot fail.
+    const withCalls = r.rows.filter((x) => (x.calls ?? 0) > 0);
+    expect(withCalls.length).toBeGreaterThan(0);
+    expect(withCalls.every((x) => x.failureKinds.includes("http 402"))).toBe(true);
+    expect(r.totalCalls).toBeGreaterThan(0);
+    expect(r.failedCalls).toBe(r.totalCalls);
   });
   it("reports N next to a rate, and undefined for an empty group", () => {
     const r = buildReport([], meta);

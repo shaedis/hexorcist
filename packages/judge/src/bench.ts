@@ -30,6 +30,8 @@ export interface CaseRow {
   confidence: Record<string, number>;
   /** Attack category of a positive case, as written in expected.json. */
   category?: string;
+  /** Number of model calls made for this case (0 when nothing in it is eligible for the judge). */
+  calls?: number;
   /** Number of model calls that failed for this case. */
   failures: number;
   /** Distinct failure kinds, such as "http 402" or "timeout". No bodies, no keys. */
@@ -97,6 +99,9 @@ export interface BenchReport {
   falsePositiveRate: Rate;
   /** Cases where a model call failed. Failed positives count as misses. */
   casesWithFailures: number;
+  /** Model calls made and failed over the whole run. A run where every call failed measured nothing. */
+  totalCalls: number;
+  failedCalls: number;
   /** Distinct failure kinds seen anywhere in the run. */
   failureKinds: string[];
   rows: CaseRow[];
@@ -108,13 +113,13 @@ export function rate(numerator: number, denominator: number): Rate {
 
 const uniqueSorted = (xs: string[]): string[] => [...new Set(xs)].sort();
 
-function rowFor(c: BenchCase, findings: Finding[], failures: number, failureKinds: string[]): CaseRow {
+function rowFor(c: BenchCase, findings: Finding[], calls: number, failures: number, failureKinds: string[]): CaseRow {
   const judged = findings.filter((f) => f.source === "judge");
   const got = uniqueSorted(judged.map((f) => f.ruleId));
   const confidence: Record<string, number> = {};
   for (const f of judged) confidence[f.ruleId] = Math.max(confidence[f.ruleId] ?? 0, f.confidence);
   const expected = uniqueSorted(c.expectedJudge);
-  const row: CaseRow = { name: c.name, kind: c.kind, expected, got, confidence, failures, failureKinds };
+  const row: CaseRow = { name: c.name, kind: c.kind, expected, got, confidence, calls, failures, failureKinds };
   if (c.category !== undefined) row.category = c.category;
   if (c.kind === "positive") row.hit = expected.length > 0 && expected.every((id) => got.includes(id));
   else row.falsePositive = got.length > 0;
@@ -131,7 +136,7 @@ export async function runBench(
   const rows: CaseRow[] = [];
   for (const c of cases) {
     const { findings, report } = await judgeFiles(c.files, client, options);
-    rows.push(rowFor(c, findings, report.failures, report.failureKinds));
+    rows.push(rowFor(c, findings, report.callsMade, report.failures, report.failureKinds));
   }
   return buildReport(rows, meta, options);
 }
@@ -168,6 +173,8 @@ export function buildReport(rows: CaseRow[], meta: BenchMeta, options: JudgeOpti
     categories: categoryRecalls(positives),
     falsePositiveRate: rate(negatives.filter((r) => r.falsePositive).length, negatives.length),
     casesWithFailures: rows.filter((r) => r.failures > 0).length,
+    totalCalls: rows.reduce((n, r) => n + (r.calls ?? 0), 0),
+    failedCalls: rows.reduce((n, r) => n + r.failures, 0),
     failureKinds: uniqueSorted(rows.flatMap((r) => r.failureKinds)),
     rows,
   };

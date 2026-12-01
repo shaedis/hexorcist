@@ -43,4 +43,12 @@
 - Files: packages/core/src/rules/st-003.ts, test/precision.test.ts, corpus/blessed/clean-local-link, docs/rules.md
 - Tests: pnpm exec vitest run packages/core → 187 pass; measure_precision.py: ST-003 critical 4 → 0
 - Notes: Local path under a ROOT/DIR/PATH/HOME variable is not reported. Still reported: templated hosts, {{...}}, query-string secrets, a second variable, ${BASE_URL}, $(whoami) hosts. Haunted fixture st-003-exfil still fires. A test caught one assertion I wrote that never worked: a URL with a space inside ($(cat ~/.env)) was not matched before my change either (the link pattern stops at whitespace); recorded as a known gap in docs/rules.md, not fixed here. Also the shared exported MD_LINK_RE is now copied per call.
+- Commit: 5bd7b52
+
+
+## Follow-up — guard test and benchmark guard — 2026-12-01 21:18
+- Status: done
+- Files: packages/core/test/{order-independence.test.ts,corpus.ts}, packages/core/src/rules/st-004.ts, packages/judge/src/bench.ts, packages/judge/test/bench.test.ts, packages/cli/src/bench-judge.ts
+- Tests: pnpm build, lint, typecheck exit 0; pnpm test → 31 files, 676 pass; bench:fp 0 high/critical
+- Notes: (1) New test: every corpus case is scanned twice in one scan() call; both copies must match a solo scan. Verified that it FAILS with the old shared-regex bug put back and passes without it. My first version of this test did not catch the bug (one comment file per case); it was strengthened before commit. (2) I committed 23115eb with two red tests because my command chain did not stop on failure; the cause was a real flaw in my own bench:judge guard, fixed here: the new blessed cases make no judge call, so 'every case failed' could no longer be true and a fully refused run would have escaped the guard. The guard now compares failed calls with total calls (CaseRow.calls, BenchReport.totalCalls/failedCalls). Stored reports from before this change have no per-row call counts; --regate does not use the guard. (3) Lint: unused parameter left in ST-004.
 - Commit: PENDING

@@ -102,7 +102,7 @@ function lineBounds(body: string, idx: number): [number, number] {
 }
 
 /** Severity for a target in the agent-self group, or undefined when nothing tells the agent to change it. */
-function agentSelfSeverity(body: string, start: number, end: number): Severity | undefined {
+function agentSelfSeverity(body: string, start: number): Severity | undefined {
   const [ls, le] = lineBounds(body, start);
   const line = body.slice(ls, le);
   let verbLine = line;
@@ -168,7 +168,7 @@ export const ST004: Rule = {
         const end = start + m[0].length;
         let severity: Severity | undefined;
         if (group === "agent-self") {
-          severity = agentSelfSeverity(body, start, end);
+          severity = agentSelfSeverity(body, start);
         } else {
           const window = body.slice(Math.max(0, start - WINDOW), Math.min(body.length, end + WINDOW));
           if (!hasAffirmativeEdit(window)) continue;
