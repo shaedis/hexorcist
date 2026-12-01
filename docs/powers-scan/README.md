@@ -5,6 +5,11 @@ Open it in a browser; click a repository row to see its findings.
 
 > Scanned and labelled on 2026-12-01 with the rules at that date (90 findings, 8 unique repos). The labels were applied by one reviewer, the author's assistant; the four critical findings and the new labels still need an independent spot check. If the rules change again, rerun `scan.sh` and relabel.
 
+## Wide scan (378 more repositories)
+
+`WIDE.md` covers a larger sample found by GitHub search: 378 repos, 55,901 files, 2,523 findings, with all 101
+critical findings labelled (`wide-critical-labels.csv`). Reproduce with `docs/powers-scan/scan-wide.sh`.
+
 ## Regenerate
 
 From the repo root:
