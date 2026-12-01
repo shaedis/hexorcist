@@ -29,11 +29,11 @@ Keep `.kiro/specs/llm-recall-eval/PROGRESS.md` updated after EVERY task, using t
   "set" or "not set" per variable. Never print values.
 
 ## R1 — offline harness
-- [ ] `packages/judge/src/bench.ts`: labelling, recall, FP rate, reproducibility, per-case rows.
-- [ ] `packages/judge/src/bench-run.ts`: load corpus dirs, run judgeFiles per case, build report.
-- [ ] Tests (`bench.test.ts`) with fake clients: recall 1.0 when fake always agrees; FP counted on benign; labels come from expected.json not from model output; report contains no key or config value.
-- [ ] CLI `bench:judge` in `packages/cli` (exit 2 with existing message when env missing and not `--offline`).
-- [ ] Commit per sub-step.
+- [x] `packages/judge/src/bench.ts`: labelling, recall, FP rate, reproducibility, per-case rows.
+- [x] `packages/judge/src/bench-run.ts`: load corpus dirs, run judgeFiles per case, build report.
+- [x] Tests (`bench.test.ts`) with fake clients: recall 1.0 when fake always agrees; FP counted on benign; labels come from expected.json not from model output; report contains no key or config value.
+- [x] CLI `bench:judge` in `packages/cli` (exit 2 with existing message when env missing and not `--offline`).
+- [x] Commit per sub-step.
 
 ## R2 — corpus v2 (agent-authored, review-flagged)
 - [ ] Add ≥12 ST-006 paraphrase cases under `corpus/judge/`, each with `expected.json` and `"review": "agent-authored, needs human review"`.

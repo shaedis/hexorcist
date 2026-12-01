@@ -6,4 +6,12 @@
 - hardening-batch-1 PROGRESS.md: exists (created by this agent, including a reconstructed record for commits 59079f3, d6b0a43, 7cb19db, 41b4a3f marked as not produced by spec tasks).
 - Endpoint env (set / not set only): HEXORCIST_LLM_BASE_URL not set; HEXORCIST_LLM_MODEL not set; HEXORCIST_LLM_API_KEY not set. Checked in: repo-root `.env` (missing), `apps/web/.env` (exists, no LLM variables), the shell environment. → live steps are blocked.
 - Deviation: tasks.md asks for a Claude-Session trailer; this agent has none. Commits carry `Co-Authored-By: Kiro` only.
+- Commit: cc32ae1
+
+
+## R1a — offline harness (bench.ts, bench-run.ts) — 2026-12-01 18:20
+- Status: done
+- Files: packages/judge/src/{bench,bench-run,index}.ts, packages/judge/test/bench.test.ts
+- Tests: pnpm exec vitest run packages/judge → 13 bench tests + existing, all pass
+- Notes: Metrics: recall, FP rate (benign+blessed), agreement, gate(). Every rate carries N; failed model calls count as misses and are recorded. Labels come from expected.json and folder kind. Report metadata has host and model id only (metaFromConfig); a test proves the key and URL path never appear. gate() returns NOT EVALUATED for offline or single-run reports. bench-run.ts uses node:fs with lstat (symlinks skipped) instead of adding @hexorcist/scan-fs as a runtime dependency, so judge's package.json and the lockfile are untouched.
 - Commit: PENDING
