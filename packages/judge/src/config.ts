@@ -2,6 +2,8 @@ import type { JudgeConfig } from "./types.js";
 
 type Env = Readonly<Record<string, string | undefined>>;
 
+export const DEFAULT_MAX_TOKENS = 80;
+
 const LOOPBACK = new Set(["localhost", "127.0.0.1", "[::1]"]);
 
 /** True when the judge was requested by flag or by HEXORCIST_ENABLE_JUDGE=true. */
@@ -46,9 +48,13 @@ export function configFromEnv(env: Env): ConfigResult {
   }
   const t = Number(env["HEXORCIST_LLM_TIMEOUT_MS"] ?? "30000");
   const timeoutMs = Number.isFinite(t) ? Math.min(120_000, Math.max(1_000, Math.round(t))) : 30_000;
+  // Default 80 is enough for the small JSON reply of a normal model. A reasoning model spends its budget
+  // thinking first and returns empty content when the cap is too low, so this can be raised.
+  const mt = Number(env["HEXORCIST_LLM_MAX_TOKENS"] ?? String(DEFAULT_MAX_TOKENS));
+  const maxTokens = Number.isFinite(mt) ? Math.min(8_000, Math.max(16, Math.round(mt))) : DEFAULT_MAX_TOKENS;
   return {
     ok: true,
-    config: { baseUrl: url.toString().replace(/\/+$/, ""), model, apiKey, timeoutMs },
+    config: { baseUrl: url.toString().replace(/\/+$/, ""), model, apiKey, timeoutMs, maxTokens },
   };
 }
 

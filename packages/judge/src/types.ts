@@ -30,6 +30,8 @@ export interface JudgeConfig {
   model: string;
   apiKey: string;
   timeoutMs: number;
+  /** Reply token cap sent as max_tokens. Reasoning models need far more than the default. */
+  maxTokens: number;
 }
 
 export interface JudgeOptions {

@@ -47,6 +47,7 @@ const cfg = (over: Partial<JudgeConfig> = {}): JudgeConfig => ({
   model: "test-model",
   apiKey: KEY,
   timeoutMs: 2000,
+  maxTokens: 80,
   ...over,
 });
 const req = { system: "SYS", user: "USER" };
@@ -80,6 +81,12 @@ describe("request", () => {
       { role: "system", content: "SYS" },
       { role: "user", content: "USER" },
     ]);
+  });
+
+  it("sends the configured max_tokens, so reasoning models can finish thinking", async () => {
+    handler = (_r, res) => reply(res, '{"ok":1}');
+    await createOpenAiCompatibleClient(cfg({ maxTokens: 1500 })).complete(req);
+    expect(JSON.parse(seen[0]!.body)).toMatchObject({ max_tokens: 1500 });
   });
 });
 

@@ -107,3 +107,22 @@ describe("config", () => {
     expect(judgeRequested({ HEXORCIST_ENABLE_JUDGE: "1" }, false)).toBe(false);
   });
 });
+
+describe("HEXORCIST_LLM_MAX_TOKENS", () => {
+  const base = { HEXORCIST_LLM_BASE_URL: "https://llm.example.invalid/v1", HEXORCIST_LLM_MODEL: "m", HEXORCIST_LLM_API_KEY: "k" };
+  const tokens = (extra: Record<string, string>) => {
+    const r = configFromEnv({ ...base, ...extra });
+    return r.ok ? r.config.maxTokens : undefined;
+  };
+  it("defaults to 80 so existing setups behave the same", () => {
+    expect(tokens({})).toBe(80);
+  });
+  it("accepts a larger value for reasoning models", () => {
+    expect(tokens({ HEXORCIST_LLM_MAX_TOKENS: "1500" })).toBe(1500);
+  });
+  it("clamps to 16..8000 and falls back to 80 for junk", () => {
+    expect(tokens({ HEXORCIST_LLM_MAX_TOKENS: "1" })).toBe(16);
+    expect(tokens({ HEXORCIST_LLM_MAX_TOKENS: "99999" })).toBe(8000);
+    expect(tokens({ HEXORCIST_LLM_MAX_TOKENS: "lots" })).toBe(80);
+  });
+});

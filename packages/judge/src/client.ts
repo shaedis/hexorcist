@@ -23,7 +23,7 @@ export function createOpenAiCompatibleClient(
           body: JSON.stringify({
             model: config.model,
             temperature: 0,
-            max_tokens: 80,
+            max_tokens: config.maxTokens,
             messages: [
               { role: "system", content: req.system },
               { role: "user", content: req.user },

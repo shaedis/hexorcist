@@ -147,7 +147,7 @@ describe("reproducibility and gate", () => {
 
 describe("no secrets in the report", () => {
   it("records host and model only", async () => {
-    const config = { baseUrl: "https://llm.example.invalid/v1/secret-path", model: "m1", apiKey: "KEY-SHOULD-NEVER-APPEAR", timeoutMs: 1000 };
+    const config = { baseUrl: "https://llm.example.invalid/v1/secret-path", model: "m1", apiKey: "KEY-SHOULD-NEVER-APPEAR", timeoutMs: 1000, maxTokens: 80 };
     const r = await runBench(cases(), yes, metaFromConfig(config, "2026-01-01", "live"));
     const text = JSON.stringify(r) + summarize(r);
     expect(text).not.toContain("KEY-SHOULD-NEVER-APPEAR");
