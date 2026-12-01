@@ -13,4 +13,4 @@
 - [x] Add web package to typecheck/build scripts and vitest include
 - [ ] Manual smoke test against a real public Power repo (needs network + a running dev server)
 - [ ] Automated contrast/a11y audit (axe) — deferred to the haunted-house-ui accessibility pass
-- [ ] Deploy handler to Lambda + S3/CloudFront (milestone 5 hosting)
+- [ ] (rate limiting done in the dev middleware; use API Gateway throttling in Lambda) Deploy handler to Lambda + S3/CloudFront (milestone 5 hosting)

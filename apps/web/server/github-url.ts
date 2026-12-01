@@ -58,17 +58,39 @@ export function isRelevantPath(path: string): boolean {
   return false;
 }
 
-/** Filter a tree listing to relevant files under `subpath`, capped at maxFiles. */
+export type Unscanned = { path: string; reason: "oversized" | "unreadable" | "limit" };
+
+/**
+ * Filter a tree listing to relevant files under `subpath`. Relevant files that were
+ * dropped (too large, or past maxFiles) are returned in `unscanned` so the report can
+ * say it is incomplete instead of silently looking clean.
+ */
+export function selectFilesDetailed(
+  tree: { path: string; type: string; size?: number }[],
+  subpath: string,
+): { paths: string[]; unscanned: Unscanned[] } {
+  const prefix = subpath ? subpath.replace(/\/+$/, "") + "/" : "";
+  const relevant = tree
+    .filter((e) => e.type === "blob")
+    .filter((e) => e.path.startsWith(prefix))
+    .filter((e) => isRelevantPath(e.path.slice(prefix.length)));
+  const unscanned: Unscanned[] = [];
+  const fits: string[] = [];
+  for (const e of relevant) {
+    if ((e.size ?? 0) > LIMITS.maxFileBytes) {
+      unscanned.push({ path: e.path.slice(prefix.length), reason: "oversized" });
+    } else fits.push(e.path);
+  }
+  for (const p of fits.slice(LIMITS.maxFiles)) {
+    unscanned.push({ path: p.slice(prefix.length), reason: "limit" });
+  }
+  return { paths: fits.slice(0, LIMITS.maxFiles), unscanned };
+}
+
+/** Paths only; see selectFilesDetailed for what was dropped. */
 export function selectFiles(
   tree: { path: string; type: string; size?: number }[],
   subpath: string,
 ): string[] {
-  const prefix = subpath ? subpath.replace(/\/+$/, "") + "/" : "";
-  return tree
-    .filter((e) => e.type === "blob")
-    .filter((e) => e.path.startsWith(prefix))
-    .filter((e) => (e.size ?? 0) <= LIMITS.maxFileBytes)
-    .map((e) => e.path)
-    .filter((p) => isRelevantPath(p.slice(prefix.length)))
-    .slice(0, LIMITS.maxFiles);
+  return selectFilesDetailed(tree, subpath).paths;
 }

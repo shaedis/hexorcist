@@ -156,3 +156,66 @@ function fakeFinding(sev: Severity): Finding {
     source: "rule",
   };
 }
+
+// --- generated-input properties --------------------------------------------
+
+const ALNUM = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789".split("");
+const alnum = (min: number, max: number) =>
+  fc.array(fc.constantFrom(...ALNUM), { minLength: min, maxLength: max }).map((a) => a.join(""));
+
+describe("property: redaction over generated secrets", () => {
+  it("redacts generated AWS keys, GitHub tokens and key=value secrets", () => {
+    const secretArb = fc.oneof(
+      alnum(16, 16).map((s) => `AKIA${s.toUpperCase()}`),
+      alnum(36, 60).map((s) => `ghp_${s}`),
+      alnum(20, 40).map((s) => `api_key="${s}"`),
+    );
+    fc.assert(
+      fc.property(secretArb, fc.string({ maxLength: 20 }), (secret, noise) => {
+        const out = redact(`${noise} ${secret} ${noise}`);
+        expect(out).not.toContain(secret.replace(/^api_key="/, "").replace(/"$/, ""));
+        return true;
+      }),
+    );
+  });
+});
+
+describe("property: verdict purity", () => {
+  it("verdict ignores order and duplicates of lower-severity findings", () => {
+    fc.assert(
+      fc.property(fc.array(severityArb(), { maxLength: 15 }), (sevs) => {
+        const a = verdict(sevs.map(fakeFinding));
+        const b = verdict([...sevs].reverse().map(fakeFinding));
+        const c = verdict([...sevs, ...sevs].map(fakeFinding));
+        expect(b).toBe(a);
+        expect(c).toBe(a);
+        return true;
+      }),
+    );
+  });
+});
+
+describe("property: every surface parses and scans without throwing", () => {
+  const paths = [
+    ".kiro/hooks/h.json",
+    "x.kiro.hook",
+    ".kiro/steering/s.md",
+    "AGENTS.md",
+    "POWER.md",
+    "plugin.json",
+    "mcp.json",
+    ".kiro/settings/mcp.json",
+    ".kiro/specs/f/requirements.md",
+    ".kiro/agents/a.json",
+    "SKILL.md",
+  ];
+  it("parse + scan return findings for arbitrary content on every path", () => {
+    fc.assert(
+      fc.property(fc.constantFrom(...paths), fc.string({ maxLength: 500 }), (path, content) => {
+        const result = scan([parse(path, content)]);
+        expect(Array.isArray(result.findings)).toBe(true);
+        return true;
+      }),
+    );
+  });
+});

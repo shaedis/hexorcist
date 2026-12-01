@@ -138,7 +138,7 @@ pnpm bench:fp                # scans the blessed corpus
 - **A scan can be incomplete.** Files over 512 KB, unreadable files and the 5000-file limit are reported as INT-001 and in the `coverage` field of the JSON and SARIF output. Folders such as `node_modules` and, outside Kiro folders, `build` and `dist` are skipped and listed. Symlinks are never followed.
 - **Ward is defence in depth, not a sandbox.** Shell detection is a heuristic and can be bypassed (for example `cd .kiro/hooks && echo x > a.json`). Details in `docs/ward.md`.
 - **Judge accuracy is unmeasured**, and `redact()` does not cover every secret format (for example `ASIA…` keys, `sk_live_…`, private-key blocks).
-- **Séance** has only run against unit tests and the local dev server. It is not deployed, has no rate limiting, and silently ignores relevant files beyond the first 60.
+- **Séance** has only run against unit tests and the local dev server. It is not deployed, has no rate limiting, and rate-limits only in the dev server, and reports relevant files beyond the first 60 (or over 256 KB) as INT-001 with an incomplete verdict.
 - The planned **dynamic test** (does a real agent obey a flagged Power?) has not been run, and its script refuses to run outside a sandbox.
 - The real-world labels in `docs/powers-scan/` predate the latest rule changes and need a rescan and relabel.
 
@@ -158,7 +158,9 @@ pnpm bench:fp                # scans the blessed corpus
 - **MCP and Powers:** the MCP server and `power/` above.
 - **Property-based testing** with fast-check in core, ward and judge.
 
-Not done: the `exorcist-reviewer` custom agent, a GitHub Action, hosted deployment of Séance.
+Custom agent: `.kiro/agents/exorcist-reviewer.json` (rule review). CI: `.github/workflows/ci.yml`.
+
+Not done: a GitHub Action, hosted deployment of Séance.
 
 ## Contributing
 

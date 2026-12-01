@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { isRelevantPath, parseGithubUrl, selectFiles } from "./github-url.js";
+import { RateLimiter } from "./rate-limit.js";
+import { isRelevantPath, parseGithubUrl, selectFiles, selectFilesDetailed } from "./github-url.js";
 import { handleSeance, scanFetched } from "./seance-handler.js";
 
 describe("parseGithubUrl", () => {
@@ -76,5 +77,38 @@ describe("handleSeance", () => {
     expect(filesScanned).toBe(2);
     expect(ids).toContain("PW-001");
     expect(ids).toContain("PW-002");
+  });
+});
+
+describe("incomplete scans", () => {
+  it("reports oversized and over-limit files instead of dropping them", () => {
+    const tree = [
+      { path: "POWER.md", type: "blob", size: 10 },
+      { path: "steering/big.md", type: "blob", size: 10_000_000 },
+      ...Array.from({ length: 62 }, (_, i) => ({ path: `steering/s${i}.md`, type: "blob", size: 5 })),
+    ];
+    const { paths, unscanned } = selectFilesDetailed(tree, "");
+    expect(paths).toHaveLength(60);
+    expect(unscanned.filter((u) => u.reason === "oversized")).toHaveLength(1);
+    expect(unscanned.filter((u) => u.reason === "limit")).toHaveLength(3);
+  });
+  it("marks the report incomplete and not Blessed", () => {
+    const out = scanFetched(
+      [{ path: "POWER.md", content: "---\nname: p\nkeywords: [code]\n---\nhi" }],
+      [{ path: "steering/big.md", reason: "oversized" }],
+    );
+    expect(out.report.coverage?.incomplete).toBe(true);
+    expect(out.report.findings.some((f) => f.ruleId === "INT-001")).toBe(true);
+    expect(out.report.verdict).not.toBe("Blessed");
+  });
+});
+
+describe("RateLimiter", () => {
+  it("blocks after max hits and recovers after the window", () => {
+    let t = 0;
+    const rl = new RateLimiter(2, 1000, () => t);
+    expect([rl.allow("a"), rl.allow("a"), rl.allow("a"), rl.allow("b")]).toEqual([true, true, false, true]);
+    t = 1000;
+    expect(rl.allow("a")).toBe(true);
   });
 });

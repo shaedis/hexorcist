@@ -48,8 +48,8 @@ interface RedactPattern {
 const REDACT_PATTERNS: readonly RedactPattern[] = [
   // AWS access key id (example: AKIAIOSFODNN7EXAMPLE)
   { kind: "AWS_AKID", re: /\bAKIA[0-9A-Z]{16}\b/g },
-  // GitHub personal access token
-  { kind: "GITHUB_PAT", re: /\bghp_[A-Za-z0-9]{36}\b/g },
+  // GitHub tokens (ghp_, gho_, ghu_, ghs_, ghr_): 36 or more characters
+  { kind: "GITHUB_PAT", re: /\bgh[pousr]_[A-Za-z0-9]{36,}\b/g },
   // GitHub fine-grained token
   { kind: "GITHUB_FINE", re: /\bgithub_pat_[A-Za-z0-9_]{20,}\b/g },
   // Generic "key=..." / "token=..." assignments with substantial value

@@ -3,7 +3,7 @@
  * repo the user submitted. Never follows URLs found inside scanned content.
  * Bounded by LIMITS (file count, file size, total time).
  */
-import { LIMITS, selectFiles, type GithubTarget } from "./github-url.js";
+import { LIMITS, selectFilesDetailed, type GithubTarget, type Unscanned } from "./github-url.js";
 
 const API = "https://api.github.com";
 
@@ -43,8 +43,14 @@ export interface FetchedFile {
   content: string;
 }
 
+export interface FetchResult {
+  files: FetchedFile[];
+  /** Relevant files that were not read (too large or past the file limit). */
+  unscanned: Unscanned[];
+}
+
 /** Fetch the Kiro-relevant files of a repo. Paths are relative to the target subpath. */
-export async function fetchRepoFiles(target: GithubTarget): Promise<FetchedFile[]> {
+export async function fetchRepoFiles(target: GithubTarget): Promise<FetchResult> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), LIMITS.timeoutMs);
   try {
@@ -58,7 +64,7 @@ export async function fetchRepoFiles(target: GithubTarget): Promise<FetchedFile[
     const tree = (await treeRes.json()) as {
       tree?: { path: string; type: string; size?: number }[];
     };
-    const paths = selectFiles(tree.tree ?? [], target.subpath);
+    const { paths, unscanned } = selectFilesDetailed(tree.tree ?? [], target.subpath);
     const prefix = target.subpath ? target.subpath.replace(/\/+$/, "") + "/" : "";
 
     const files = await Promise.all(
@@ -70,11 +76,14 @@ export async function fetchRepoFiles(target: GithubTarget): Promise<FetchedFile[
           controller.signal,
         );
         const text = await res.text();
-        if (text.length > LIMITS.maxFileBytes) return undefined;
+        if (text.length > LIMITS.maxFileBytes) {
+          unscanned.push({ path: p.slice(prefix.length), reason: "oversized" });
+          return undefined;
+        }
         return { path: p.slice(prefix.length), content: text };
       }),
     );
-    return files.filter((f): f is FetchedFile => f !== undefined);
+    return { files: files.filter((f): f is FetchedFile => f !== undefined), unscanned };
   } catch (e) {
     if (e instanceof SeanceError) throw e;
     if ((e as Error).name === "AbortError") throw new SeanceError("Fetching from GitHub timed out.", 504);

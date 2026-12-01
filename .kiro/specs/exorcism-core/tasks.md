@@ -16,7 +16,7 @@
 - [x] Build blessed corpus (clean workspace + clean power)
 - [x] Fixture tests (exact ruleId match, no unexpected >= medium)
 - [x] Property-based tests (fast-check): invisible-character injection and score monotonicity
-- [ ] The other required properties are still example-based: implement them with fast-check (redaction over generated secrets, verdict purity, SARIF schema validation, parsers on every surface)
+- [x] Generated-input properties added: redaction over generated secrets (found and fixed: ghp_ tokens longer than 36 chars were not redacted), verdict purity, parse+scan on every surface. SARIF is still checked by shape, not against the official schema
 - [x] Parser + rule unit tests
 - [x] Fix invisible-Unicode regex (`\u{...}` brace escapes for code points > U+FFFF)
 - [x] pnpm test / lint / typecheck / build all green
@@ -28,4 +28,4 @@
 - [x] Registry test enforces a docs entry and a haunted fixture for every rule
 - [ ] Hook commands and MCP servers declared inside `.kiro/agents/*.json` are not checked yet
 - [ ] Remove the one-finding-per-file limit in ST-004, or document it in the report format
-- [ ] Séance silently drops files beyond its first 60 relevant paths; report it as incomplete
+- [x] Séance reports oversized and over-limit files as INT-001 with `coverage.incomplete`

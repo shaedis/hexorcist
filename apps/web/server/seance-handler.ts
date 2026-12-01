@@ -2,8 +2,9 @@
  * Séance handler: GitHub URL in, JsonReport out. Framework-agnostic so it can run
  * under the Vite dev middleware now and in a Lambda later.
  */
-import { allRules, parse, scan, toJsonReport, type JsonReport } from "@hexorcist/core";
+import { allRules, parse, scan, toJsonReport, type Coverage, type JsonReport } from "@hexorcist/core";
 import { fetchRepoFiles, SeanceError, type FetchedFile } from "./fetch.js";
+import type { Unscanned } from "./github-url.js";
 import { parseGithubUrl } from "./github-url.js";
 
 export interface SeanceResponse {
@@ -12,11 +13,21 @@ export interface SeanceResponse {
 }
 
 /** Scan already-fetched files. Pure apart from the core call; exported for tests. */
-export function scanFetched(files: FetchedFile[]): { report: JsonReport; filesScanned: number } {
+export function scanFetched(
+  files: FetchedFile[],
+  unscanned: Unscanned[] = [],
+): { report: JsonReport; filesScanned: number } {
   const parsed = files.map((f) => parse(f.path, f.content));
-  const result = scan(parsed);
+  const result = scan(parsed, { unscanned });
+  const coverage: Coverage = {
+    filesScanned: files.length,
+    filesNotScanned: unscanned.length,
+    symlinksNotFollowed: 0,
+    foldersSkipped: [],
+    incomplete: unscanned.length > 0,
+  };
   return {
-    report: toJsonReport(result.findings, result.verdict, result.score, allRules),
+    report: toJsonReport(result.findings, result.verdict, result.score, allRules, coverage),
     filesScanned: files.length,
   };
 }
@@ -33,14 +44,14 @@ export async function handleSeance(url: unknown): Promise<SeanceResponse> {
     };
   }
   try {
-    const files = await fetchRepoFiles(target);
+    const { files, unscanned } = await fetchRepoFiles(target);
     if (files.length === 0) {
       return {
         status: 422,
         body: { error: "No Kiro files found (POWER.md, plugin.json, hooks, steering, mcp.json)." },
       };
     }
-    return { status: 200, body: scanFetched(files) };
+    return { status: 200, body: scanFetched(files, unscanned) };
   } catch (e) {
     if (e instanceof SeanceError) return { status: e.status, body: { error: e.message } };
     return { status: 500, body: { error: "Unexpected error." } };
