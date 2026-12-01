@@ -37,4 +37,12 @@ Commit trailer: the task file asks for a Claude-Session URL; this agent has none
 - Files: apps/web/server/github-url.ts, fetch.ts, seance-handler.ts, seance.test.ts, fetch.test.ts
 - Tests: pnpm exec vitest run apps/web → 37 passed; pnpm typecheck → no errors; pnpm lint → clean
 - Notes: Rank: hooks+mcp.json 0; POWER.md/AGENTS.md/plugin.json/SKILL.md/agent json 1; steering 2; specs 3; ties by path so tree order is irrelevant. Agent json and SKILL.md are not named in the spec; ranked with manifests. A single failing file fetch is reported as 'unreadable' and the rest still scan; a 429 or timeout still aborts the request. fetchRepoFiles now returns 'skipped' (renamed from 'unscanned'), same shape as core's unscanned so the handler feeds INT-001 unchanged.
+- Commit: 465a52e
+
+
+## R4 — rate limit and cache — 2026-12-01 18:16
+- Status: done
+- Files: apps/web/server/{rate-limit,cache,seance-handler}.ts, rate-limit.test.ts, cache.test.ts, seance.test.ts, apps/web/vite.config.ts, apps/web/.env.example
+- Tests: pnpm exec vitest run apps/web → 56 passed; pnpm typecheck → no errors; pnpm lint → clean
+- Notes: Token bucket (burst 5, 6/min default, env HEXORCIST_RATE_BURST/_PER_MIN); TtlCache 15 min / 200 entries; handler order: input, limiter, cache, GitHub. Client key: socket address, X-Forwarded-For first hop only with HEXORCIST_TRUST_PROXY=1 (this replaces the loopback-XFF trust added in 41b4a3f). The limiter moved from vite.config.ts into the handler. Handler now returns a report (INT-001) instead of 422 when every relevant file was skipped. DEPLOY NOTE: the Contabo service must set HEXORCIST_TRUST_PROXY=1 in /opt/hexorcist/.env or all visitors share one bucket; not yet applied.
 - Commit: PENDING

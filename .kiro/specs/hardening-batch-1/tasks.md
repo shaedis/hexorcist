@@ -62,12 +62,12 @@ The master architect reviews progress from files, not chat. So:
 - [x] Tests: 70 relevant files with hook at position 65 in tree → hook is scanned; 3 skipped files → INT-001 present in report; selection deterministic across two runs with shuffled tree input.
 
 ## R4 — rate limit and cache
-- [ ] `apps/web/server/rate-limit.ts`: token bucket, injected clock, bounded map with idle pruning. Env config with documented defaults.
-- [ ] `apps/web/server/cache.ts`: TTL 15 min, max 200 entries, injected clock, caches successes only.
-- [ ] Wire both into `seance-handler.ts`: limiter before any GitHub call; cache check before fetch.
-- [ ] Client key: socket address; `X-Forwarded-For` only with `HEXORCIST_TRUST_PROXY=1`.
-- [ ] Tests (fake clock, mocked fetch): bucket allows N then 429; refill after time; cache hit makes zero fetch calls; expired entry refetches; error response not cached; XFF ignored without flag, used with flag; map size bounded.
-- [ ] `.env.example`: document new vars, no secret values.
+- [x] `apps/web/server/rate-limit.ts`: token bucket, injected clock, bounded map with idle pruning. Env config with documented defaults.
+- [x] `apps/web/server/cache.ts`: TTL 15 min, max 200 entries, injected clock, caches successes only.
+- [x] Wire both into `seance-handler.ts`: limiter before any GitHub call; cache check before fetch.
+- [x] Client key: socket address; `X-Forwarded-For` only with `HEXORCIST_TRUST_PROXY=1`.
+- [x] Tests (fake clock, mocked fetch): bucket allows N then 429; refill after time; cache hit makes zero fetch calls; expired entry refetches; error response not cached; XFF ignored without flag, used with flag; map size bounded.
+- [x] `.env.example`: document new vars, no secret values.
 
 ## Docs
 - [ ] README "Known limitations": Séance rate limit/cache are in-memory per process; `/` refs unsupported; remove the line "silently ignores relevant files beyond the first 60" (now reported).

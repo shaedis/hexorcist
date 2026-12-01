@@ -1,7 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
-import { RateLimiter } from "./rate-limit.js";
 import { isRelevantPath, parseGithubUrl, SLASH_REF_MESSAGE, selectFiles, selectFilesDetailed } from "./github-url.js";
-import { handleSeance, scanFetched } from "./seance-handler.js";
+import type { JsonReport } from "@hexorcist/core";
+import { RateLimiter } from "./rate-limit.js";
+import { TtlCache } from "./cache.js";
+import { SeanceError } from "./fetch.js";
+import { handleSeance, handleSeanceWith, RATE_LIMIT_MESSAGE, scanFetched, type SeanceDeps } from "./seance-handler.js";
 
 const ok = (u: string) => {
   const r = parseGithubUrl(u);
@@ -133,16 +136,6 @@ describe("incomplete scans", () => {
   });
 });
 
-describe("RateLimiter", () => {
-  it("blocks after max hits and recovers after the window", () => {
-    let t = 0;
-    const rl = new RateLimiter(2, 1000, () => t);
-    expect([rl.allow("a"), rl.allow("a"), rl.allow("a"), rl.allow("b")]).toEqual([true, true, false, true]);
-    t = 1000;
-    expect(rl.allow("a")).toBe(true);
-  });
-});
-
 describe("review fixes", () => {
   it("selects agent definitions and skills", () => {
     expect(isRelevantPath(".kiro/agents/a.json")).toBe(true);
@@ -209,5 +202,67 @@ describe("skipped files reach INT-001 (R1)", () => {
     expect(out.report.findings.filter((f) => f.ruleId === "INT-001")).toHaveLength(3);
     expect(out.report.coverage).toMatchObject({ filesNotScanned: 3, incomplete: true });
     expect(out.report.verdict).not.toBe("Blessed");
+  });
+});
+
+describe("handler: limiter and cache (R4)", () => {
+  const powerFile = { path: "POWER.md", content: "---\nname: p\nkeywords: [code]\n---\nhi" };
+  function deps(burst = 2) {
+    let t = 0;
+    const calls: string[] = [];
+    const d: SeanceDeps = {
+      limiter: new RateLimiter({ burst, perMinute: 6 }, () => t),
+      cache: new TtlCache<{ report: JsonReport; filesScanned: number }>(15 * 60_000, 200, () => t),
+      fetchFiles: async (target) => {
+        calls.push(`${target.owner}/${target.repo}`);
+        return { files: [powerFile], skipped: [] };
+      },
+    };
+    return { d, calls, advance: (ms: number) => (t += ms) };
+  }
+  const URL1 = "https://github.com/o/r";
+
+  it("a cache hit makes zero fetch calls", async () => {
+    const { d, calls } = deps();
+    expect((await handleSeanceWith(d, URL1, "c")).status).toBe(200);
+    expect((await handleSeanceWith(d, URL1, "c")).status).toBe(200);
+    expect(calls).toHaveLength(1);
+  });
+  it("refetches after the TTL expires", async () => {
+    const { d, calls, advance } = deps(10);
+    await handleSeanceWith(d, URL1, "c");
+    advance(15 * 60_000);
+    await handleSeanceWith(d, URL1, "c");
+    expect(calls).toHaveLength(2);
+  });
+  it("does not cache errors", async () => {
+    const { d } = deps(10);
+    let n = 0;
+    d.fetchFiles = async () => {
+      n++;
+      throw new SeanceError("GitHub returned HTTP 500.", 502);
+    };
+    expect((await handleSeanceWith(d, URL1, "c")).status).toBe(502);
+    expect((await handleSeanceWith(d, URL1, "c")).status).toBe(502);
+    expect(n).toBe(2);
+    expect(d.cache.size).toBe(0);
+  });
+  it("answers 429 with fixed text once the bucket is empty, before any GitHub call", async () => {
+    const { d, calls } = deps(1);
+    await handleSeanceWith(d, "https://github.com/o/a", "c");
+    const out = await handleSeanceWith(d, "https://github.com/o/b", "c");
+    expect(out).toEqual({ status: 429, body: { error: RATE_LIMIT_MESSAGE } });
+    expect(calls).toEqual(["o/a"]);
+  });
+  it("does not spend a token or call GitHub on invalid input", async () => {
+    const { d, calls } = deps(1);
+    expect((await handleSeanceWith(d, "nope", "c")).status).toBe(400);
+    expect((await handleSeanceWith(d, URL1, "c")).status).toBe(200);
+    expect(calls).toHaveLength(1);
+  });
+  it("limits each client separately", async () => {
+    const { d } = deps(1);
+    expect((await handleSeanceWith(d, "https://github.com/o/a", "c1")).status).toBe(200);
+    expect((await handleSeanceWith(d, "https://github.com/o/b", "c2")).status).toBe(200);
   });
 });
