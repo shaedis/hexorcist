@@ -38,4 +38,12 @@
 - Files: packages/judge/src/{triage,triage-run,index}.ts, packages/judge/test/triage.test.ts, packages/cli/src/{bench-judge,index}.ts, packages/cli/package.json, packages/cli/test/bench-judge.test.ts
 - Tests: pnpm exec vitest run packages/cli packages/judge → 9 files, 249 tests pass; pnpm build exit 0; pnpm lint clean; node dist/index.js bench:triage → exit 2 with the existing message; --offline → 9 rows loaded from the real labels
 - Notes: Input: the 9 ST-004 rows in docs/powers-scan/labels.csv (3 TP, 6 SETUP), excerpt = redacted ±10 lines read from ignored/powers-scan/src (public clones from scan.sh; a missing clone is reported, not guessed). Ground truth is the CSV label. Agreement = TP judged 'agent' + SETUP judged 'user'; errors count as disagreement. 6-row fixture test: 4/6 with the confusion counts. IMPORTANT BASELINE: a model that always answers 'user' scores 6/9 = 66.7% on these labels (the offline stand-in shows this). A live result must be read against that base rate, and N=9 is too small to claim anything beyond 'it did or did not separate the 3 TP rows'. ST-004 output is unchanged.
+- Commit: cea4d53
+
+
+## Live run — blocked — 2026-12-01 18:25
+- Status: done
+- Files: none
+- Tests: not run: no endpoint. HEXORCIST_LLM_BASE_URL, _MODEL and _API_KEY are all not set (repo-root .env missing, apps/web/.env has none, shell has none)
+- Notes: bench:judge (two runs) and bench:triage were not run live. No docs/judge-bench/<date>-<model>.json exists. Nothing was guessed or invented. To unblock: cp .env.sample .env, fill the three values, then follow docs/judge-bench/README.md.
 - Commit: PENDING

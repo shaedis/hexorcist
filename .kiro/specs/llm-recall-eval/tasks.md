@@ -58,16 +58,16 @@ Keep `.kiro/specs/llm-recall-eval/PROGRESS.md` updated after EVERY task, using t
 - [ ] Compare live numbers to thresholds in requirements.md R4 (recall ≥0.70, FP ≤0.10, reproducibility ≥0.90). Write PASS or FAIL with numbers into PROGRESS.md and docs/judge-bench/README.md.
 - [ ] PASS → do NOT change runtime judge scope in this spec. Write a proposed follow-up spec stub `.kiro/specs/judge-widen/requirements.md` (no code) and commit it. Tell the architect.
 - [ ] FAIL → no runtime change. Record what failed.
-- [ ] If blocked (no live run), gate = "not evaluated". Still no runtime change.
+- [x] If blocked (no live run), gate = "not evaluated". Still no runtime change.
 - [ ] Update `docs/judge.md` "Quality is unmeasured" with the real numbers only if live run done.
 - [ ] Commit.
 
 ## Verification (before final report)
-- [ ] `pnpm build`
-- [ ] `pnpm lint`
-- [ ] `pnpm typecheck`
-- [ ] `pnpm test`
-- [ ] `pnpm bench:fp` unchanged or better (no new high/critical on blessed).
+- [x] `pnpm build`
+- [x] `pnpm lint`
+- [x] `pnpm typecheck`
+- [x] `pnpm test`
+- [x] `pnpm bench:fp` unchanged or better (no new high/critical on blessed).
 
 ## Final report (in PROGRESS.md and chat)
 - Commit list (`git log --oneline <baseline>..HEAD`), test totals before/after.
