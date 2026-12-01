@@ -4,7 +4,7 @@ import prettier from "eslint-config-prettier";
 
 export default tseslint.config(
   {
-    ignores: ["**/dist/**", "**/node_modules/**", "**/coverage/**", "**/build/**", ".tokenify/**", ".serena/**"],
+    ignores: ["**/dist/**", "**/node_modules/**", "**/coverage/**", "**/build/**", ".tokenify/**", ".serena/**", "ignored/**"],
   },
   ...tseslint.configs.recommended,
   {
