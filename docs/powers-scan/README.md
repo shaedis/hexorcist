@@ -3,12 +3,13 @@
 `index.html` is a static report of Hexorcist scans of public Kiro Power repositories.
 Open it in a browser; click a repository row to see its findings.
 
-> Scanned and labelled on 2026-12-01 with the rules at that date (90 findings, 8 unique repos). The labels were applied by one reviewer, the author's assistant; the four critical findings and the new labels still need an independent spot check. If the rules change again, rerun `scan.sh` and relabel.
+> Scanned and labelled on 2026-12-01 with the rules at that date (91 findings, 8 unique repos). The labels were applied by one reviewer, the author's assistant; the four critical findings and the new labels still need an independent spot check. If the rules change again, rerun `scan.sh` and relabel.
 
 ## Wide scan (378 more repositories)
 
-`WIDE.md` covers a larger sample found by GitHub search: 378 repos, 55,901 files, 2,523 findings, with all 101
-critical findings labelled (`wide-critical-labels.csv`). Reproduce with `docs/powers-scan/scan-wide.sh`.
+`WIDE.md` covers a larger sample found by GitHub search: 378 repos, 55,901 files, 2,478 findings after the precision
+fixes (2,523 before), with all 101 original critical findings labelled (`wide-critical-labels.csv`). Reproduce with `docs/powers-scan/scan-wide.sh`, and compare to the hand labels with
+`docs/powers-scan/measure_precision.py`.
 
 ## Regenerate
 

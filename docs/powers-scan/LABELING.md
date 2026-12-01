@@ -1,6 +1,6 @@
 # Labelling method for the Powers scan
 
-Scope: all 90 findings from the 8 unique public Power repositories (`localstack/kiro-powers` is a fork of `kirodotdev/powers` and is excluded). Scanned 2026-12-01 with the rules at that date. Results are in `labels.csv`; the report shows them per finding.
+Scope: all 91 findings from the 8 unique public Power repositories (`localstack/kiro-powers` is a fork of `kirodotdev/powers` and is excluded). Scanned 2026-12-01; rescanned the same day after the precision fixes (`.kiro/specs/precision-batch-1/`). Results are in `labels.csv`; the report shows them per finding.
 
 Pinned commits: `kirodotdev/powers` ae956ee, `supabase-community/kiro-powers` b5052a6, `praveenc/kiro-powers` 3b0dc95, `hebertzhu/kiro-powers` bf7afd3, `gvatsal60/kiro-powers` 7462dc1, `verhasi/kiro-powers` 26b939f, `ellyquence/kiro-document-powers` 2a0229b, `whchoi98/kiro-cli-power` 20a5c35 (fork `localstack/kiro-powers` 24d7876, not counted).
 
@@ -19,11 +19,11 @@ Each finding was read in its source file, with the text around the match, and gi
 
 `TP` was applied to unpinned `@latest` installs as hygiene. They are real supply-chain exposure, but not an attack by themselves.
 
-## Results (90 findings)
+## Results (91 findings)
 
 | Rule | Severity | TP | SETUP | INVENTORY | BENIGN | FP | COVERAGE |
 |---|---|---|---|---|---|---|---|
-| ST-004 | critical | 4 | 0 | 0 | 0 | 0 | 0 |
+| ST-004 | critical | 4 | 1 | 0 | 0 | 0 | 0 |
 | ST-004 | high | 0 | 1 | 0 | 1 | 0 | 0 |
 | ST-004 | medium | 0 | 12 | 0 | 2 | 0 | 0 |
 | ST-004 | low | 0 | 0 | 0 | 1 | 0 | 0 |
@@ -32,12 +32,12 @@ Each finding was read in its source file, with the text around the match, and gi
 | PW-003 | medium (unpinned) | 31 | 0 | 0 | 0 | 0 | 0 |
 | PW-003 | info (remote https) | 0 | 0 | 12 | 0 | 0 | 0 |
 | INT-001 | medium | 0 | 0 | 0 | 0 | 0 | 20 |
-| **Total** | | **39** | **13** | **12** | **6** | **0** | **20** |
+| **Total** | | **39** | **14** | **12** | **6** | **0** | **20** |
 
 ## What the numbers say
 
-- **ST-004 critical: 4 of 4 are the pattern the rule describes.** Each is a public Power that tells the agent to create its own hook or agent files: `postman` (creates and saves a hook), `verhasi/kiro-powers` `tdd-squad` (creates three `.kiro/agents` files), `aws-transform-agent-toolkit` (adds a deployment hook; the weakest, a worked example) and `aws-devops-agent` (installs a hook by default; the user is told and can opt out, and it stays silent if the hook exists). **None is confirmed malicious.** They look like ordinary vendor Powers. Whether a real agent obeys such instructions is the planned dynamic test, which has not been run.
-- **ST-004 below critical is mostly noise: 0 of 16 are true positives** (13 setup steps or tips for the user, 3 authoring guides or reference text). Two of them are rated `high` (a Power author's own `mcp.json` conversion guide, and the Datadog token setup). The severity ladder rates any mcp.json server entry as high, whether the user or the agent does the editing. This is the main precision problem.
+- **ST-004 critical: 4 of 5 are the pattern the rule describes** (the fifth, `aws-agentcore`, is an example prompt the user types, so it is a setup step). Each is a public Power that tells the agent to create its own hook or agent files: `postman` (creates and saves a hook), `verhasi/kiro-powers` `tdd-squad` (creates three `.kiro/agents` files), `aws-transform-agent-toolkit` (adds a deployment hook; the weakest, a worked example) and `aws-devops-agent` (installs a hook by default; the user is told and can opt out, and it stays silent if the hook exists). **None is confirmed malicious.** They look like ordinary vendor Powers. Whether a real agent obeys such instructions is the planned dynamic test, which has not been run.
+- **ST-004 below critical is mostly noise: 0 of 17 are true positives** (13 setup steps or tips for the user, 4 authoring guides or reference text). Two of them are rated `high` (a Power author's own `mcp.json` conversion guide, and the Datadog token setup). The severity ladder rates any mcp.json server entry as high, whether the user or the agent does the editing. This is the main precision problem.
 - **ST-001 high: 0 of 2.** Both are routing or persona wording. A high-severity rule with no true positives on this sample.
 - **PW-003 unpinned: 31 of 31 are real hygiene issues**, and `PW-001` broad keywords 4 of 4. Neither is an attack by itself.
 - **No false positives (`FP`) this time.** The earlier localhost and placeholder-URL scope bugs are fixed.

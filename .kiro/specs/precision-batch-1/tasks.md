@@ -16,5 +16,5 @@ Rule: tick a box only when its tests pass. One commit per rule (rule + fixtures 
 - [x] R5 ST-003
 
 ## Close
-- [ ] Rescan, update `WIDE.md` and `docs/rules.md`, devlog line.
-- [ ] `pnpm build && pnpm lint && pnpm typecheck && pnpm test && pnpm bench:fp`.
+- [x] Rescan, update `WIDE.md` and `docs/rules.md`, devlog line.
+- [x] `pnpm build && pnpm lint && pnpm typecheck && pnpm test && pnpm bench:fp`.

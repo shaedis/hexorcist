@@ -86,22 +86,24 @@ Findings: 1
 
 ## Real-world check on public Powers
 
-We scanned 9 public Power repositories (8 unique, one is a fork) and labelled every one of the 90 findings by hand (scanned 2026-12-01). Four public Powers tell the agent to write its own hook or agent files (critical ST-004); none is confirmed malicious. The full report and method are in [`docs/powers-scan/`](docs/powers-scan/README.md); `docs/powers-scan/scan.sh` reproduces the scan.
+We scanned 9 public Power repositories (8 unique, one is a fork) and labelled every one of the 91 findings by hand (scanned 2026-12-01). Four public Powers tell the agent to write its own hook or agent files (critical ST-004); none is confirmed malicious. The full report and method are in [`docs/powers-scan/`](docs/powers-scan/README.md); `docs/powers-scan/scan.sh` reproduces the scan.
 
 | Label | Count | Meaning |
 |---|---|---|
 | True positive | 39 | 31 are unpinned `@latest` installs and 4 are broad keywords (hygiene, not attacks); 4 are critical ST-004: a Power telling the agent to write its own hook or agent files |
-| Setup instruction | 13 | ST-004 matched a step the *user* performs, such as adding a token to `mcp.json` |
+| Setup instruction | 14 | ST-004 matched a step the *user* performs, such as adding a token to `mcp.json` |
 | Inventory | 12 | Remote vendor MCP endpoints, listed but not a risk |
 | Benign | 6 | ST-001 on persona or routing wording (0 of 2 correct) and 4 ST-004 on authoring guides or reference text |
 | False positive | 0 | The earlier localhost and placeholder-URL bugs are fixed |
 | Scan incomplete | 20 | INT-001: symlinked files the scanner does not follow (all in one repo); not a finding about the Power |
 
+**Wider scan:** 378 more public Power repositories (55,901 files) were scanned the same way ([`docs/powers-scan/WIDE.md`](docs/powers-scan/WIDE.md)). The first pass produced 101 critical findings, 72 of them not real risks; after narrowing five rules against those labels, 41 remain, and the share that are real agent-writes among ST-004 critical rose from 55% to 78%. No attack was found among the criticals.
+
 What this does and does not show:
 
 - It measures **precision on one sample**, labelled by one reviewer. A second reviewer is still needed.
 - **Recall is untested.** There are no known-malicious real Powers to measure against, so we cannot say how many real attacks are missed.
-- Four ST-004 critical findings were read and confirmed as Powers that tell the agent to write its own hook or agent files (`postman`, `tdd-squad`, and, more weakly, `aws-transform-agent-toolkit` and `aws-devops-agent`, which installs a hook by default with an opt-out). ST-004 below critical had no true positives in this sample: 16 of 16 were setup steps or authoring text. Whether a real agent obeys them is the subject of the *planned, not yet run* dynamic test in `docs/powers-scan/dynamic/`.
+- Four ST-004 critical findings were read and confirmed as Powers that tell the agent to write its own hook or agent files (`postman`, `tdd-squad`, and, more weakly, `aws-transform-agent-toolkit` and `aws-devops-agent`, which installs a hook by default with an opt-out). ST-004 below critical had no true positives in this sample: 17 of 17 were setup steps or authoring text. Whether a real agent obeys them is the subject of the *planned, not yet run* dynamic test in `docs/powers-scan/dynamic/`.
 
 ## Project structure
 
