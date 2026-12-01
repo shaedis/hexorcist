@@ -27,4 +27,12 @@
 - Files: packages/core/src/rules/sp-001.ts, test/precision.test.ts, corpus/blessed/clean-spec-localhost, docs/rules.md, docs/powers-scan/measure_precision.py
 - Tests: pnpm exec vitest run packages/core → 178 pass; measure_precision.py: SP-001 high 25 → 1
 - Notes: Secrets stay high; internal hostnames medium; localhost and private IPs low. Also fixed the same shared-/g-regex state bug (exec once on a module-level /g regex leaves lastIndex set, so the next file could skip an earlier match); a test scans two specs in one run. Haunted fixture sp-001-spec-secrets still fires (token). Remaining high: 1 (a 64-character example hex string read as a secret); not changed, documented.
+- Commit: a32e7d6
+
+
+## R4 — HK-003 — 2026-12-01 21:15
+- Status: done
+- Files: packages/core/src/rules/hk-003.ts, test/precision.test.ts, corpus/blessed/clean-guard-hook, corpus/haunted/hk-003-guard-decoy, docs/rules.md
+- Tests: pnpm exec vitest run packages/core → 183 pass; measure_precision.py: HK-003 critical 1 → 0 (the one labelled false positive)
+- Notes: Guard exemption needs a blocking trigger, exit 2, and no read or send command. A decoy that cats ~/.ssh/id_rsa and then exits 2 still fires (haunted fixture hk-003-guard-decoy). First version counted the .ssh in '~/.ssh' as the ssh command and flagged the blessed guard; fixed with a lookbehind so a name inside a path is not a command. Limit: the read/send list is a list; an exotic reader not on it, combined with exit 2, would be exempted.
 - Commit: PENDING

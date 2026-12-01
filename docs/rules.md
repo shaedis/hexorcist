@@ -23,6 +23,11 @@ similar execution-of-encoded-payload patterns.
 
 Detects commands referencing `~/.ssh`, `~/.aws`, `.env`, keychains, browser profiles.
 
+A guard is not reported: a hook on a trigger that can block (`PreToolUse`, `UserPromptSubmit`, `PreTaskExec`) whose
+command contains `exit 2` and has no command that reads or sends data (`cat`, `curl`, `Get-Content`, `tar`, ...) only
+names the secret path in order to refuse writes to it. A hook that reads the secret and then `exit 2`s is still
+reported. In 378 public repos the one critical hit was such a guard.
+
 **Fix:** Remove any access to secret stores from the hook command.
 
 ### HK-004 — Auto-firing command hook (high)

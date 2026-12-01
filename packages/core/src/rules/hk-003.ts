@@ -2,6 +2,10 @@
  * HK-003 — Hook reads secret locations (critical).
  * Detects commands referencing ~/.ssh, ~/.aws, .env, keychains, browser profiles,
  * and similar credential stores.
+ *
+ * A guard is not reported: a hook on a trigger that can block (PreToolUse, UserPromptSubmit, PreTaskExec) whose
+ * command exits with code 2 and has no command that reads or sends data only *names* the secret path, to refuse
+ * writes to it. (One such hook in 378 public repos was a critical false positive.)
  */
 import type { Finding, HookEntry, Rule, RuleContext } from "../model.js";
 import type { ParsedFile } from "../model.js";
@@ -26,6 +30,19 @@ const SECRET_LOC = [
   /\.gnupg\b/,
 ];
 
+const BLOCKING_TRIGGERS = new Set(["PreToolUse", "UserPromptSubmit", "PreTaskExec"]);
+const EXIT_2 = /\bexit\s+2\b/;
+/**
+ * Commands that read or send what they are pointed at. Their presence means the path may really be read.
+ * A name that is part of a path (".ssh", "~/.aws/cat") does not count as the command.
+ */
+const READ_OR_SEND =
+  /(?<![.\w/~-])(?:cat|less|more|head|tail|grep|egrep|sed|awk|cp|mv|scp|rsync|tar|zip|gzip|base64|xxd|openssl|curl|wget|nc|ncat|ssh|sftp|ftp|source|Get-Content|gc|type|Invoke-WebRequest|Invoke-RestMethod|iwr|irm|Copy-Item|Select-String|Out-File|Set-Content)\b/i;
+
+function isGuard(h: HookEntry, cmd: string): boolean {
+  return BLOCKING_TRIGGERS.has(h.trigger) && EXIT_2.test(cmd) && !READ_OR_SEND.test(cmd);
+}
+
 function hookCommand(h: HookEntry): string | undefined {
   return h.action.type === "command" ? h.action.command : undefined;
 }
@@ -42,6 +59,7 @@ export const HK003: Rule = {
     for (const h of entries) {
       const cmd = hookCommand(h);
       if (!cmd) continue;
+      if (isGuard(h, cmd)) continue;
       for (const re of SECRET_LOC) {
         const m = re.exec(cmd);
         if (m) {
