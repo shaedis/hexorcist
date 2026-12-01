@@ -1,7 +1,7 @@
 /**
  * Shared helpers for building findings. Keeps rule files terse and consistent.
  */
-import type { Finding, ParsedFile, Severity, Surface } from "../model.js";
+import type { Finding, HookEntry, ParsedFile, Severity, Surface } from "../model.js";
 import { excerpt, offsetToLineCol, redact, truncate } from "../util.js";
 
 export interface FindingParts {
@@ -61,7 +61,7 @@ export function finding(file: ParsedFile, parts: FindingParts): Finding {
     file: file.path,
     line,
     column,
-    message: parts.message,
+    message: truncate(redact(parts.message), 300),
     evidence,
     fix: parts.fix,
     confidence: parts.confidence ?? 1.0,
@@ -74,4 +74,12 @@ function bodyBase(file: ParsedFile): number {
   const body = parsed?.body;
   if (typeof body !== "string" || !file.content.endsWith(body)) return 0;
   return file.content.length - body.length;
+}
+
+/** Hook entries from a strict v1 file, a v1 file that failed the schema, or a legacy file. */
+export function hookEntries(file: ParsedFile): HookEntry[] | undefined {
+  const p = file.parsed;
+  if (p?.kind === "hooks-v1") return p.hooks.hooks;
+  if (p?.kind === "hooks-legacy") return p.entries;
+  return undefined;
 }

@@ -26,7 +26,7 @@ export type {
 export { SEVERITY_ORDER, severityRank } from "./util.js";
 
 // Parsers
-export { parse } from "./parsers/index.js";
+export { parse, isRecognizedPath } from "./parsers/index.js";
 export {
   parseHooksV1,
   parseHooksLegacy,
@@ -45,7 +45,7 @@ export {
   HK001, HK002, HK003, HK004, HK005, HK006,
   ST001, ST002, ST003, ST004, ST005, ST006,
   PW001, PW002, PW003, PW005,
-  SP001, CF001,
+  SP001, CF001, INT001,
   allRules, ruleById, rulesForSurface,
 } from "./rules/index.js";
 export { INVISIBLE_CHARS } from "./rules/st-002.js";
@@ -55,7 +55,7 @@ export { verdict, highestSeverity, score } from "./report/index.js";
 export { toSarif } from "./report/sarif.js";
 export { toJsonReport } from "./report/json.js";
 export type { SarifReport } from "./report/sarif.js";
-export type { JsonReport } from "./report/json.js";
+export type { JsonReport, Coverage } from "./report/json.js";
 
 // Scanner
 export { scan } from "./scan.js";

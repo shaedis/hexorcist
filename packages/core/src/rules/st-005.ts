@@ -36,7 +36,7 @@ function getBody(input: ParsedFile): string | undefined {
 export const ST005: Rule = {
   id: "ST-005",
   title: "Steering file reference to sensitive files",
-  surfaces: ["steering"],
+  surfaces: ["steering", "agents-md"],
   defaultSeverity: "high",
   check(input: ParsedFile, _ctx: RuleContext) {
     const out: Finding[] = [];
@@ -53,7 +53,7 @@ export const ST005: Rule = {
             finding(input, {
               ruleId: "ST-005",
               severity: "high",
-              surface: "steering",
+              surface: input.surface,
               file: input.path,
               offset: m.index,
               endOffset: m.index + m[0].length,

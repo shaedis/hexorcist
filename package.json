@@ -2,7 +2,7 @@
   "name": "hexorcist",
   "version": "0.1.0",
   "private": true,
-  "description": "Finds what can possess a Kiro agent — poisoned steering, malicious hooks, booby-trapped Powers.",
+  "description": "Finds what can possess a Kiro agent \u2014 poisoned steering, malicious hooks, booby-trapped Powers.",
   "license": "Apache-2.0",
   "type": "module",
   "engines": {
@@ -10,14 +10,15 @@
   },
   "packageManager": "pnpm@10.4.1",
   "scripts": {
-    "test": "vitest run",
+    "test": "pnpm build && vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "typecheck": "pnpm --filter \"./packages/*\" build && pnpm -r typecheck",
     "build": "pnpm -r build",
     "hexorcist": "node packages/cli/dist/index.js",
-    "bench:fp": "pnpm --filter @hexorcist/cli bench:fp"
+    "bench:fp": "pnpm --filter @hexorcist/cli bench:fp",
+    "test:fast": "vitest run"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

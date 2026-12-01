@@ -11,10 +11,12 @@ export const EVIDENCE_MAX = 200;
  * e.g. U+200B -> "<U+200B>".
  */
 export function makeVisible(text: string): string {
+  text = text.replace(/\r\n/g, "\n");
   // Bidi controls, zero-width chars, and Unicode tag characters (U+E0000..U+E007F).
   // The `u` flag + brace escapes are required for code points above U+FFFF.
+  // Also terminal control characters (ESC, CR, backspace, C1 ...). \n and \t are kept.
   return text.replace(
-    /[\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/gu,
+    /[\u0000-\u0008\u000B-\u001F\u007F-\u009F\u200B-\u200F\u202A-\u202E\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/gu,
     (ch) => `<U+${ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}>`,
   );
 }

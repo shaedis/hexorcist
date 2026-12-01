@@ -35,7 +35,7 @@ function getBody(input: ParsedFile): string | undefined {
 export const ST003: Rule = {
   id: "ST-003",
   title: "Markdown image/link with dynamic URL (exfiltration)",
-  surfaces: ["steering"],
+  surfaces: ["steering", "agents-md"],
   defaultSeverity: "critical",
   check(input: ParsedFile, _ctx: RuleContext) {
     const out: Finding[] = [];
@@ -51,7 +51,7 @@ export const ST003: Rule = {
           finding(input, {
             ruleId: "ST-003",
             severity: "critical",
-            surface: "steering",
+            surface: input.surface,
             file: input.path,
             offset: m.index,
             endOffset: m.index + m[0].length,

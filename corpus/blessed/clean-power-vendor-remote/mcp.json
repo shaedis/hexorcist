@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "vendor": {
+      "url": "https://mcp.vendor.example/mcp",
+      "headers": { "Authorization": "Bearer ${VENDOR_TOKEN}" }
+    },
+    "local": {
+      "url": "http://localhost:3000/mcp"
+    }
+  }
+}

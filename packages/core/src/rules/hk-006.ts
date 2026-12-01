@@ -29,7 +29,7 @@ export const HK006: Rule = {
       return out;
     }
     // v1 hooks with a parse error (invalid schema / bad JSON / wrong version).
-    if (input.parsed?.kind === "hooks-v1") {
+    if (input.parsed?.kind === "hooks-v1" && !input.parseError) {
       // valid v1 — nothing to flag
       return out;
     }

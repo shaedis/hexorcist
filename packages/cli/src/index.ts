@@ -41,6 +41,14 @@ program
   )
   .action(async (path: string, opts: { format: OutputFormat; quiet?: boolean; judge?: boolean }) => {
     const scanned = scanPathDetailed(path);
+    if (scanned.root === "missing") {
+      console.error(`hexorcist: path not found: ${path}`);
+      process.exit(2);
+    }
+    if (scanned.root === "symlink") {
+      console.error(`hexorcist: refusing to scan a symlink: ${path}`);
+      process.exit(2);
+    }
     const { skipped } = scanned;
     let result = scanned.result;
     if (judgeRequested(process.env, opts.judge === true)) {
@@ -57,9 +65,10 @@ program
     if (skipped.oversized > 0) notes.push(`${skipped.oversized} oversized file(s) skipped`);
     if (skipped.unreadable > 0) notes.push(`${skipped.unreadable} unreadable path(s) skipped`);
     if (skipped.truncated) notes.push("file limit reached; scan is incomplete");
+    if (skipped.dirs.length > 0) notes.push(`skipped folders: ${skipped.dirs.join(", ")}`);
     if (notes.length > 0 && !opts.quiet) console.error(`Note: ${notes.join("; ")}.`);
     if (!opts.quiet) {
-      const out = formatResult(result, opts.format);
+      const out = formatResult(result, opts.format, scanned.coverage);
       console.log(out);
     }
     const dangerous = result.findings.filter(

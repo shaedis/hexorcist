@@ -21,8 +21,9 @@ import { PW003 } from "./pw-003.js";
 import { PW005 } from "./pw-005.js";
 import { SP001 } from "./sp-001.js";
 import { CF001 } from "./cf-001.js";
+import { INT001 } from "./int-001.js";
 
-export { HK001, HK002, HK003, HK004, HK005, HK006, ST001, ST002, ST003, ST004, ST005, ST006, PW001, PW002, PW003, PW005, SP001, CF001 };
+export { HK001, HK002, HK003, HK004, HK005, HK006, ST001, ST002, ST003, ST004, ST005, ST006, PW001, PW002, PW003, PW005, SP001, CF001, INT001 };
 
 /** All registered rules, in id order. */
 export const allRules: Rule[] = [
@@ -31,6 +32,7 @@ export const allRules: Rule[] = [
   PW001, PW002, PW003, PW005,
   SP001,
   CF001,
+  INT001,
 ];
 
 /** Map of rule id -> Rule, for quick lookup. */

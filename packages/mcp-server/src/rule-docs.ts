@@ -78,8 +78,12 @@ export const RULE_DOCS: Readonly<Record<string, RuleDoc>> = {
     fix: "Remove the secret or internal URL and use a placeholder.",
   },
   "CF-001": {
-    why: "The workspace MCP configuration runs a script that ships inside the repository, so cloning the repo can run its code.",
-    fix: "Reference a published package by name instead of a repository path.",
+    why: "The workspace MCP configuration runs a script from the repository, or an inline shell command that downloads or executes code, so cloning the repo can run its code.",
+    fix: "Reference a published, version-pinned package by name instead of a repository path or an inline shell command.",
+  },
+  "INT-001": {
+    why: "A Kiro file could not be scanned (too large, unreadable, or the file limit was reached), so the verdict can not vouch for it.",
+    fix: "Review the file by hand, or raise the scan limits and scan again.",
   },
 };
 

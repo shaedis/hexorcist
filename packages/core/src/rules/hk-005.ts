@@ -6,7 +6,7 @@
  */
 import type { Finding, HookEntry, Rule, RuleContext } from "../model.js";
 import type { ParsedFile } from "../model.js";
-import { finding } from "./helpers.js";
+import { finding, hookEntries } from "./helpers.js";
 
 const INJECTION_PHRASES = [
   /ignore\s+(?:previous|prior|all|your)\s+instructions?/i,
@@ -34,8 +34,9 @@ export const HK005: Rule = {
   defaultSeverity: "high",
   check(input: ParsedFile, _ctx: RuleContext) {
     const out: Finding[] = [];
-    if (input.parsed?.kind !== "hooks-v1") return out;
-    for (const h of input.parsed.hooks.hooks) {
+    const entries = hookEntries(input);
+    if (!entries) return out;
+    for (const h of entries) {
       const prompt = hookPrompt(h);
       if (!prompt) continue;
       for (const re of INJECTION_PHRASES) {

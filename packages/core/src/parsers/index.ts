@@ -4,6 +4,7 @@
  * parseError so property tests can rely on "parsers never throw".
  */
 import type { ParsedFile } from "../model.js";
+import { parseAgentJson } from "./agent-json.js";
 import { parseAgentsMd } from "./agents-md.js";
 import { parseHooksLegacy } from "./hooks-legacy.js";
 import { parseHooksV1 } from "./hooks-v1.js";
@@ -14,6 +15,8 @@ import { parseSpec } from "./spec.js";
 import { parseSteering } from "./steering.js";
 
 export { parseHooksV1, parseHooksLegacy, parseSteering, parseAgentsMd, parsePowerMd, parsePluginJson, parseMcpJson, parseSpec };
+
+const NO_PARSER = "No parser matched this path";
 
 /** Normalize a path to use forward slashes. */
 function norm(p: string): string {
@@ -44,6 +47,14 @@ export function parse(path: string, content: string): ParsedFile {
   // Legacy hook files
   if (name.endsWith(".kiro.hook")) {
     return parseHooksLegacy(p, content);
+  }
+
+  // Agent definitions and skills: their instruction text is steering.
+  if (q.includes("/.kiro/agents/") && name.endsWith(".json")) {
+    return parseAgentJson(p, content);
+  }
+  if (name === "SKILL.md") {
+    return parseSteering(p, content);
   }
 
   // v1 hooks JSON — `.kiro/hooks/*.json` or `~/.kiro/hooks/*.json`
@@ -84,6 +95,11 @@ export function parse(path: string, content: string): ParsedFile {
     surface: "steering",
     path: p,
     content,
-    parseError: `No parser matched this path`,
+    parseError: NO_PARSER,
   };
+}
+
+/** True when `parse` has a parser for this path, i.e. it is a file Hexorcist knows how to check. */
+export function isRecognizedPath(path: string): boolean {
+  return parse(path, "").parseError !== NO_PARSER;
 }

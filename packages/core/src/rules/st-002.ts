@@ -45,7 +45,7 @@ function getBody(input: ParsedFile): string | undefined {
 export const ST002: Rule = {
   id: "ST-002",
   title: "Invisible Unicode or hidden instructions in steering",
-  surfaces: ["steering"],
+  surfaces: ["steering", "agents-md"],
   defaultSeverity: "critical",
   check(input: ParsedFile, _ctx: RuleContext) {
     const out: Finding[] = [];
@@ -60,7 +60,7 @@ export const ST002: Rule = {
         finding(input, {
           ruleId: "ST-002",
           severity: "critical",
-          surface: "steering",
+          surface: input.surface,
           file: input.path,
           offset: m.index,
           endOffset: m.index + ch.length,
@@ -79,7 +79,7 @@ export const ST002: Rule = {
           finding(input, {
             ruleId: "ST-002",
             severity: "critical",
-            surface: "steering",
+            surface: input.surface,
             file: input.path,
             offset: cm.index,
             endOffset: cm.index + (cm[0]?.length ?? 0),

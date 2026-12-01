@@ -17,6 +17,13 @@ function coerceServer(raw: unknown): McpServerEntry | undefined {
     }
     entry.env = env;
   }
+  if (obj["headers"] && typeof obj["headers"] === "object" && !Array.isArray(obj["headers"])) {
+    const headers: Record<string, string> = {};
+    for (const [k, v] of Object.entries(obj["headers"] as Record<string, unknown>)) {
+      if (typeof v === "string") headers[k] = v;
+    }
+    entry.headers = headers;
+  }
   if (typeof obj["disabled"] === "boolean") entry.disabled = obj["disabled"];
   if (typeof obj["url"] === "string") entry.url = obj["url"];
   if (typeof obj["type"] === "string") entry.type = obj["type"] as McpServerEntry["type"];

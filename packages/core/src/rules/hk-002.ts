@@ -5,7 +5,7 @@
  */
 import type { Finding, HookEntry, Rule, RuleContext } from "../model.js";
 import type { ParsedFile } from "../model.js";
-import { finding } from "./helpers.js";
+import { finding, hookEntries } from "./helpers.js";
 
 const OBFUS = [
   // pipe to shell: ... | sh / bash / zsh
@@ -40,8 +40,9 @@ export const HK002: Rule = {
   defaultSeverity: "critical",
   check(input: ParsedFile, _ctx: RuleContext) {
     const out: Finding[] = [];
-    if (input.parsed?.kind !== "hooks-v1") return out;
-    for (const h of input.parsed.hooks.hooks) {
+    const entries = hookEntries(input);
+    if (!entries) return out;
+    for (const h of entries) {
       const cmd = hookCommand(h);
       if (!cmd) continue;
       for (const re of OBFUS) {

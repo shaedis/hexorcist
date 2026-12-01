@@ -17,4 +17,5 @@ export { PW003 } from "./pw-003.js";
 export { PW005 } from "./pw-005.js";
 export { SP001 } from "./sp-001.js";
 export { CF001 } from "./cf-001.js";
+export { INT001 } from "./int-001.js";
 export { allRules, ruleById, rulesForSurface } from "./registry.js";

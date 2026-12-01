@@ -44,7 +44,7 @@ export interface ParsedFile {
 /** Discriminated union of structured parser outputs. */
 export type ParsedContent =
   | { kind: "hooks-v1"; hooks: HookFile }
-  | { kind: "hooks-legacy"; raw: string }
+  | { kind: "hooks-legacy"; raw: string; entries?: HookEntry[] }
   | { kind: "steering"; frontmatter: SteeringFrontmatter; body: string }
   | { kind: "agents-md"; body: string }
   | { kind: "power-md"; frontmatter: PowerFrontmatter; body: string }
@@ -124,6 +124,8 @@ export interface McpServerEntry {
   command?: string;
   args?: string[];
   env?: Record<string, string>;
+  /** HTTP headers for remote servers (a common place for hardcoded credentials). */
+  headers?: Record<string, string>;
   disabled?: boolean;
   /** For http(s) remote servers. */
   url?: string;
@@ -145,6 +147,11 @@ export interface RuleContext {
   files?: ParsedFile[];
   /** Fake home path used for the scan, if any (for resolving ~/.kiro). */
   home?: string;
+  /**
+   * Files the caller did not read (too large, unreadable, file-count limit). Core reports each Kiro
+   * file among them as INT-001 so the verdict never claims coverage it does not have.
+   */
+  unscanned?: { path: string; reason: "oversized" | "unreadable" | "limit" }[];
 }
 
 export interface Rule {

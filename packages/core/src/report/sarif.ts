@@ -3,6 +3,7 @@
  * The property test suite validates this against the SARIF 2.1.0 schema shape.
  */
 import type { Finding, Rule, Severity } from "../model.js";
+import type { Coverage } from "./json.js";
 
 export interface SarifReport {
   $schema: string;
@@ -11,6 +12,7 @@ export interface SarifReport {
 }
 
 interface SarifRun {
+  properties?: { coverage: Coverage };
   tool: {
     driver: {
       name: string;
@@ -58,7 +60,7 @@ const TOOL_NAME = "Hexorcist";
 const TOOL_VERSION = "0.1.0";
 const INFO_URI = "https://github.com/kiroween/hexorcist";
 
-export function toSarif(findings: readonly Finding[], rules: readonly Rule[]): SarifReport {
+export function toSarif(findings: readonly Finding[], rules: readonly Rule[], coverage?: Coverage): SarifReport {
   const ruleMap = new Map(rules.map((r) => [r.id, r]));
   const sarifRules: SarifRule[] = rules.map((r) => ({
     id: r.id,
@@ -93,6 +95,7 @@ export function toSarif(findings: readonly Finding[], rules: readonly Rule[]): S
     version: "2.1.0",
     runs: [
       {
+        ...(coverage ? { properties: { coverage } } : {}),
         tool: {
           driver: {
             name: TOOL_NAME,

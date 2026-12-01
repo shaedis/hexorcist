@@ -4,6 +4,7 @@
  */
 import { z } from "zod";
 import type { HookFile, ParsedFile } from "../model.js";
+import { lenientV1Entries } from "./hook-entries.js";
 
 const TRIGGERS = [
   "SessionStart",
@@ -46,8 +47,10 @@ export function parseHooksV1(path: string, content: string): ParsedFile {
   }
   const result = hookFileSchema.safeParse(json);
   if (!result.success) {
+    const entries = lenientV1Entries(json);
     return {
       ...base,
+      ...(entries.length > 0 ? { parsed: { kind: "hooks-v1" as const, hooks: { version: "v1" as const, hooks: entries } } } : {}),
       parseError: `Invalid v1 hooks schema: ${result.error.issues.map((i) => i.path.join(".") + ": " + i.message).join("; ")}`,
     };
   }
