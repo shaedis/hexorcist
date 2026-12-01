@@ -138,7 +138,7 @@ pnpm bench:fp                # scans the blessed corpus
 - **A scan can be incomplete.** Files over 512 KB, unreadable files and the 5000-file limit are reported as INT-001 and in the `coverage` field of the JSON and SARIF output. Folders such as `node_modules` and, outside Kiro folders, `build` and `dist` are skipped and listed. Symlinks are never followed.
 - **Ward is defence in depth, not a sandbox.** Shell detection is a heuristic and can be bypassed (for example `cd .kiro/hooks && echo x > a.json`). Details in `docs/ward.md`.
 - **Judge accuracy is unmeasured**, and `redact()` does not cover every secret format (for example `ASIA…` keys, `sk_live_…`, private-key blocks).
-- **Séance** has only run against unit tests and the local dev server. It is not deployed, has no rate limiting, and rate-limits only in the dev server, and reports relevant files beyond the first 60 (or over 256 KB) as INT-001 with an incomplete verdict.
+- **Séance** runs at https://kiro-web.builtbyme.dev (self-hosted, `vite preview` behind nginx). Its rate limit (token bucket per client) and its 15-minute report cache are in memory, per process: they reset on restart and are not shared between instances. Branch names containing `/` are not supported in `/tree/<ref>/...` URLs. Relevant files beyond the 60-file cap, over 256 KB, or that fail to fetch are not read; they are reported as INT-001 and the verdict says the scan is incomplete.
 - The planned **dynamic test** (does a real agent obey a flagged Power?) has not been run, and its script refuses to run outside a sandbox.
 - The real-world labels in `docs/powers-scan/` predate the latest rule changes and need a rescan and relabel.
 

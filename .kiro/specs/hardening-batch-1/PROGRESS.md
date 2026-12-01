@@ -45,4 +45,12 @@ Commit trailer: the task file asks for a Claude-Session URL; this agent has none
 - Files: apps/web/server/{rate-limit,cache,seance-handler}.ts, rate-limit.test.ts, cache.test.ts, seance.test.ts, apps/web/vite.config.ts, apps/web/.env.example
 - Tests: pnpm exec vitest run apps/web → 56 passed; pnpm typecheck → no errors; pnpm lint → clean
 - Notes: Token bucket (burst 5, 6/min default, env HEXORCIST_RATE_BURST/_PER_MIN); TtlCache 15 min / 200 entries; handler order: input, limiter, cache, GitHub. Client key: socket address, X-Forwarded-For first hop only with HEXORCIST_TRUST_PROXY=1 (this replaces the loopback-XFF trust added in 41b4a3f). The limiter moved from vite.config.ts into the handler. Handler now returns a report (INT-001) instead of 422 when every relevant file was skipped. DEPLOY NOTE: the Contabo service must set HEXORCIST_TRUST_PROXY=1 in /opt/hexorcist/.env or all visitors share one bucket; not yet applied.
+- Commit: 1178e99
+
+
+## Docs and verification — 2026-12-01 18:16
+- Status: done
+- Files: README.md, .kiro/specs/seance-web/tasks.md, tasks.md
+- Tests: pnpm build exit 0; pnpm lint exit 0; pnpm typecheck exit 0; pnpm test → 24 files, 363 tests pass; pnpm bench:fp → 0 high/critical, 0.0% FP
+- Notes: README: removed the 'silently ignores' line, added in-memory limits, no '/' refs, INT-001 reporting, and the live URL. seance-web: ticked only the smoke test (done on the Contabo server). Deploy to Lambda stays open and is superseded by the self-hosted deploy; left unticked.
 - Commit: PENDING

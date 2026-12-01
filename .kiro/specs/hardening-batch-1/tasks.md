@@ -70,15 +70,15 @@ The master architect reviews progress from files, not chat. So:
 - [x] `.env.example`: document new vars, no secret values.
 
 ## Docs
-- [ ] README "Known limitations": Séance rate limit/cache are in-memory per process; `/` refs unsupported; remove the line "silently ignores relevant files beyond the first 60" (now reported).
-- [ ] Update `.kiro/specs/seance-web/tasks.md` only for items this batch actually completes.
+- [x] README "Known limitations": Séance rate limit/cache are in-memory per process; `/` refs unsupported; remove the line "silently ignores relevant files beyond the first 60" (now reported).
+- [x] Update `.kiro/specs/seance-web/tasks.md` only for items this batch actually completes.
 
 ## Verification (must all pass before final report)
-- [ ] `pnpm build`
-- [ ] `pnpm lint`
-- [ ] `pnpm typecheck`
-- [ ] `pnpm test`
-- [ ] `pnpm bench:fp` still reports 0 high/critical on blessed corpus.
+- [x] `pnpm build`
+- [x] `pnpm lint`
+- [x] `pnpm typecheck`
+- [x] `pnpm test`
+- [x] `pnpm bench:fp` still reports 0 high/critical on blessed corpus.
 
 ## Final report (agent must include)
 - Files changed (list), new tests count, before/after test totals.
