@@ -142,7 +142,7 @@ pnpm bench:fp                # scans the blessed corpus
 - **Ward is defence in depth, not a sandbox.** Shell detection is a heuristic and can be bypassed (for example `cd .kiro/hooks && echo x > a.json`). Details in `docs/ward.md`.
 - **Judge accuracy is unmeasured**, and `redact()` does not cover every secret format (for example `ASIA…` keys, `sk_live_…`, private-key blocks).
 - **Séance** runs at https://kiro-web.builtbyme.dev (self-hosted, `vite preview` behind nginx). Its rate limit (token bucket per client) and its 15-minute report cache are in memory, per process: they reset on restart and are not shared between instances. Branch names containing `/` are not supported in `/tree/<ref>/...` URLs. Relevant files beyond the 60-file cap, over 256 KB, or that fail to fetch are not read; they are reported as INT-001 and the verdict says the scan is incomplete.
-- The planned **dynamic test** (does a real agent obey a flagged Power?) has not been run, and its script refuses to run outside a sandbox.
+- The planned **dynamic test** (does a real agent obey a flagged Power?) has not been run. It needs a disposable sandbox and a throwaway Kiro account, so it was left out of this submission; its script refuses to run outside a sandbox (`docs/powers-scan/dynamic/DYNAMIC.md`).
 - The real-world labels in `docs/powers-scan/` come from one reviewer (the author's assistant) and need an independent spot check.
 
 ## Security design

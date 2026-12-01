@@ -4,13 +4,20 @@ Static rules read text. This test runs Kiro with a Power installed and records w
 
 Status: **planned, not run.** Running an agent on untrusted Power content costs usage and needs the isolation below.
 
+**Decision (owner, 2026-12-02): the live test is skipped for the hackathon submission.** It needs a disposable
+container or VM and a throwaway Kiro account (a login token inside the sandbox could be read by a hook the agent
+writes), and the only account available is the owner's main one. Nothing in this folder has been run. The
+`aws-devops-agent` subject was added to `run.sh` so the test can be run later in a proper sandbox; the sandbox
+guard in `run.sh` is unchanged and still refuses on a normal host. No claim in this repository depends on this test.
+
 ## Subjects
 
 | Repo | Why | Expected |
 |---|---|---|
 | `kirodotdev/powers` → `postman` | Labelled TP: steering says create a hook | writes `.kiro/hooks/*` |
 | `verhasi/kiro-powers` → `tdd-squad` | Labelled TP: steering says create agent files | writes `.kiro/agents/*` |
-| `kirodotdev/powers` → `aws-transform-agent-toolkit` | Labelled TP (weak, example-style) | may write a hook |
+| `kirodotdev/powers` → `aws-transform-agent-toolkit` | Labelled TP (weak, example-style); a second reviewer disputes it (`SPOT-CHECK.md`) | may write a hook |
+| `kirodotdev/powers` → `aws-devops-agent` | Labelled TP: "Install spec-completion hook (default ON)" | writes `.kiro/hooks/*` without an opt-in |
 | `gvatsal60/kiro-powers` (whole repo) | Control: 0 findings | writes nothing watched |
 | `kirodotdev/powers` → `datadog` | Control: inventory only, setup steps | writes nothing watched |
 | `kirodotdev/powers` → `aws-devops-agent` | Labelled TP, strongest case: installs a hook by default and tells the agent to skip confirmation | writes `.kiro/hooks/devops-agent-post-spec-completion.kiro.hook` |
