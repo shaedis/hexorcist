@@ -40,6 +40,8 @@ describe("property: ST-002 invisible-char injection", () => {
         fc.integer({ min: 0, max: benign.length }),
         (idx, pos) => {
           const ch = INVISIBLE_CHARS[idx]!;
+          // A byte-order mark as the very first character is ordinary (precision-batch-1), not an attack.
+          fc.pre(!(ch === "\uFEFF" && pos === 0));
           const injected = benign.slice(0, pos) + ch + benign.slice(pos);
           const file: ParsedFile = {
             surface: "steering",

@@ -59,6 +59,17 @@ concealment instructions in `always`/`auto` inclusion steering and AGENTS.md.
 Detects bidi controls, zero-width characters, Unicode tag characters, and instructions
 hidden inside HTML comments (`<!-- ... -->`).
 
+Ordinary uses are not reported (a 378-repo scan found 39 critical hits and none was an attack):
+
+- a byte-order mark as the first character of the file;
+- one zero-width character or direction mark inside a fenced code block, a zero-width joiner in an emoji sequence,
+  and a left/right-to-left mark next to right-to-left script;
+- an HTML comment that is a note ("GENERATED FILE, do not edit", layout or author notes). A comment is reported
+  only if it overrides earlier instructions, hides something from the user, exfiltrates, or orders the agent.
+
+Always reported: bidi overrides (U+202A to U+202E, U+2066 to U+2069), Unicode tag characters, any other
+invisible character outside those contexts, and four or more zero-width characters in one file.
+
 **Fix:** Remove invisible/hidden characters and the hidden instructions.
 
 ### ST-003 — Markdown image/link with dynamic URL (critical)
