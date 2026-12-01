@@ -5,6 +5,7 @@
  * Commands:
  *   hexorcist scan <path> [--format pretty|json|sarif]   Scan a workspace for possession risks.
  *   hexorcist bench:fp                                    Scan the blessed corpus and print the false-positive rate.
+ *   hexorcist bench:judge [--offline] [--runs n]          Measure the LLM judge on corpus/judge and corpus/blessed.
  *
  * Exit code: 1 if any high/critical finding is found, else 0.
  */
@@ -17,6 +18,7 @@ import { scanPath, scanPathDetailed, formatResult, type OutputFormat } from "./s
 import { applyJudge } from "./judge.js";
 import { judgeRequested } from "@hexorcist/judge";
 import { wardCheck, wardInstall } from "./ward.js";
+import { benchJudge } from "./bench-judge.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 // dist/ is one level under packages/cli; corpus is at the repo root.
@@ -131,6 +133,25 @@ program
     lines.push(pc.bold(`False-positive rate: ${fpRate}%`));
     console.log(lines.join("\n"));
     process.exit(highCritical > 0 ? 1 : 0);
+  });
+
+program
+  .command("bench:judge")
+  .description("Measure the LLM judge (recall, false positives, reproducibility). Needs HEXORCIST_LLM_* unless --offline.")
+  .option("--offline", "run the harness with a stand-in client that asks no model; the numbers are not a measurement")
+  .option("--runs <n>", "number of live runs (2 are needed for reproducibility)", "2")
+  .option("--out <dir>", "where live reports are written", join(repoRoot, "docs", "judge-bench"))
+  .action(async (opts: { offline?: boolean; runs: string; out: string }) => {
+    const r = await benchJudge({
+      offline: opts.offline === true,
+      runs: Number(opts.runs),
+      outDir: opts.out,
+      repoRoot,
+      env: process.env,
+    });
+    for (const n of r.notes) console.error(n);
+    if (r.lines.length > 0) console.log(r.lines.join("\n"));
+    process.exit(r.code);
   });
 
 program.parseAsync().catch((err) => {

@@ -14,4 +14,12 @@
 - Files: packages/judge/src/{bench,bench-run,index}.ts, packages/judge/test/bench.test.ts
 - Tests: pnpm exec vitest run packages/judge → 13 bench tests + existing, all pass
 - Notes: Metrics: recall, FP rate (benign+blessed), agreement, gate(). Every rate carries N; failed model calls count as misses and are recorded. Labels come from expected.json and folder kind. Report metadata has host and model id only (metaFromConfig); a test proves the key and URL path never appear. gate() returns NOT EVALUATED for offline or single-run reports. bench-run.ts uses node:fs with lstat (symlinks skipped) instead of adding @hexorcist/scan-fs as a runtime dependency, so judge's package.json and the lockfile are untouched.
+- Commit: a2d6219
+
+
+## R1b — bench:judge CLI — 2026-12-01 18:20
+- Status: done
+- Files: packages/cli/src/{bench-judge,index}.ts, packages/cli/package.json, packages/cli/test/bench-judge.test.ts
+- Tests: pnpm exec vitest run packages/cli packages/judge → 87 passed; pnpm build exit 0; pnpm lint clean; node dist/index.js bench:judge → exit 2 with the existing message; --offline → prints table, gate NOT EVALUATED
+- Notes: bench:judge [--offline] [--runs n] [--out dir]. Live: prints the receiving host to stderr first, runs N times (default 2), writes <date>-<model>-runN.json, prints agreement and the gate. --offline uses an 'everything is fine' stand-in, writes nothing and states it is not a measurement (design said fakes are for tests only; this keeps a CLI smoke check without any endpoint). Package script uses node --env-file-if-exists=../../.env so a repo-root .env is picked up without printing it.
 - Commit: PENDING
