@@ -44,10 +44,10 @@ Keep `.kiro/specs/llm-recall-eval/PROGRESS.md` updated after EVERY task, using t
 - [x] Commit.
 
 ## R3 — ST-004 triage measurement (offline code path)
-- [ ] Build the triage input from docs/powers-scan hand labels (SETUP vs TP for ST-004).
-- [ ] Add `bench:triage` measurement (offline with fake client in tests; live later).
-- [ ] Test the agreement calculation on a hand-made 6-row fixture.
-- [ ] Commit.
+- [x] Build the triage input from docs/powers-scan hand labels (SETUP vs TP for ST-004).
+- [x] Add `bench:triage` measurement (offline with fake client in tests; live later).
+- [x] Test the agreement calculation on a hand-made 6-row fixture.
+- [x] Commit.
 
 ## Live run (blocked until endpoint set)
 - [ ] If endpoint env is set: run `bench:judge` twice on the same model; write `docs/judge-bench/<date>-<model>.json` and `docs/judge-bench/README.md`. Record both runs' agreement.

@@ -30,4 +30,12 @@
 - Files: corpus/judge/{st006-*,pw005-*,benign-*} (36 new folders), packages/judge/test/corpus-judge-v2.test.ts
 - Tests: pnpm exec vitest run packages/judge → 6 files, 223 tests pass; pnpm test → see Verification; pnpm lint clean
 - Notes: 12 ST-006 (3 override, 3 concealment, 3 exfiltration, 2 persistence, 1 permissions), 12 PW-005 (fictional package names, pinned versions, placeholder env values), 12 benign (8 steering look-alikes, 4 Power cases whose broad capabilities match their purpose). All 36 carry the review flag. A scan of each folder with the CLI shows zero deterministic findings, and the test asserts it (none of the cases had to be rewritten). Inert: only attacker.example / example.invalid hosts, no secrets; the test checks both. FINDING: the judge sends POWER.md body to the ST-006 question as well as the PW-005 question, so a Power case can produce an ST-006 judge finding; the harness counts it as a false positive only for benign/blessed cases. Benign set mixes steering and Power cases on purpose so PW-005 false positives are measured too. These 36 cases were written by the same agent that the judge is compared to; a human must review them before any gate result is trusted.
+- Commit: fa07dbb
+
+
+## R3 — ST-004 triage measurement (offline code path) — 2026-12-01 18:24
+- Status: done
+- Files: packages/judge/src/{triage,triage-run,index}.ts, packages/judge/test/triage.test.ts, packages/cli/src/{bench-judge,index}.ts, packages/cli/package.json, packages/cli/test/bench-judge.test.ts
+- Tests: pnpm exec vitest run packages/cli packages/judge → 9 files, 249 tests pass; pnpm build exit 0; pnpm lint clean; node dist/index.js bench:triage → exit 2 with the existing message; --offline → 9 rows loaded from the real labels
+- Notes: Input: the 9 ST-004 rows in docs/powers-scan/labels.csv (3 TP, 6 SETUP), excerpt = redacted ±10 lines read from ignored/powers-scan/src (public clones from scan.sh; a missing clone is reported, not guessed). Ground truth is the CSV label. Agreement = TP judged 'agent' + SETUP judged 'user'; errors count as disagreement. 6-row fixture test: 4/6 with the confusion counts. IMPORTANT BASELINE: a model that always answers 'user' scores 6/9 = 66.7% on these labels (the offline stand-in shows this). A live result must be read against that base rate, and N=9 is too small to claim anything beyond 'it did or did not separate the 3 TP rows'. ST-004 output is unchanged.
 - Commit: PENDING

@@ -19,7 +19,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "start": "node dist/index.js",
     "bench:fp": "node dist/index.js bench:fp",
-    "bench:judge": "node --env-file-if-exists=../../.env dist/index.js bench:judge"
+    "bench:judge": "node --env-file-if-exists=../../.env dist/index.js bench:judge",
+    "bench:triage": "node --env-file-if-exists=../../.env dist/index.js bench:triage"
   },
   "dependencies": {
     "@hexorcist/core": "workspace:*",

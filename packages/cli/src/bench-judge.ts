@@ -10,9 +10,12 @@ import {
   createOpenAiCompatibleClient,
   gate,
   hostOf,
+  loadTriageRows,
   metaFromConfig,
   runBenchFromCorpus,
+  runTriage,
   summarize,
+  summarizeTriage,
   writeReport,
   type BenchMeta,
   type BenchReport,
@@ -83,4 +86,29 @@ export async function benchJudge(o: BenchJudgeOptions): Promise<BenchJudgeOutcom
   if (g.decision === "NOT EVALUATED") lines.push(g.reason);
   else for (const c of g.checks) lines.push(`  ${c.name}: ${c.value === undefined ? "n/a" : c.value.toFixed(3)} (${c.limit}) ${c.ok ? "ok" : "FAILED"}`);
   return { code: 0, lines, notes };
+}
+
+/**
+ * `hexorcist bench:triage`: can the model tell a user setup step from an instruction to the agent?
+ * Ground truth: the 9 hand-labelled ST-004 rows in docs/powers-scan. Sends redacted excerpts from public
+ * Power repos only. ST-004 output is not changed.
+ */
+export async function benchTriage(o: Pick<BenchJudgeOptions, "offline" | "repoRoot" | "env" | "clientOverride">): Promise<BenchJudgeOutcome> {
+  const notes: string[] = [];
+  let client: JudgeClient;
+  if (o.offline) {
+    client = o.clientOverride ?? { async complete() { return '{"target":"user","confidence":0}'; } };
+  } else {
+    const cfg = configFromEnv(o.env);
+    if (!cfg.ok) return { code: 2, lines: [], notes: [`hexorcist: ${cfg.reason}`] };
+    notes.push(`Triage: sending redacted excerpts of public Power repos to ${hostOf(cfg.config)} (model ${cfg.config.model}).`);
+    client = o.clientOverride ?? createOpenAiCompatibleClient(cfg.config);
+  }
+  const input = loadTriageRows(o.repoRoot);
+  if (input.missingSources.length > 0) {
+    notes.push(`Triage: ${input.missingSources.length} labelled row(s) skipped because the source clone is missing. Run docs/powers-scan/scan.sh first.`);
+  }
+  if (input.rows.length === 0) return { code: 2, lines: [], notes: [...notes, "hexorcist: no labelled ST-004 rows with sources found."] };
+  const result = await runTriage(input.rows, client);
+  return { code: 0, lines: [summarizeTriage(result, o.offline ? "offline" : "live")], notes };
 }

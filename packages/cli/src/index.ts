@@ -6,6 +6,7 @@
  *   hexorcist scan <path> [--format pretty|json|sarif]   Scan a workspace for possession risks.
  *   hexorcist bench:fp                                    Scan the blessed corpus and print the false-positive rate.
  *   hexorcist bench:judge [--offline] [--runs n]          Measure the LLM judge on corpus/judge and corpus/blessed.
+ *   hexorcist bench:triage [--offline]                    Measure the LLM judge on the hand-labelled ST-004 rows.
  *
  * Exit code: 1 if any high/critical finding is found, else 0.
  */
@@ -18,7 +19,7 @@ import { scanPath, scanPathDetailed, formatResult, type OutputFormat } from "./s
 import { applyJudge } from "./judge.js";
 import { judgeRequested } from "@hexorcist/judge";
 import { wardCheck, wardInstall } from "./ward.js";
-import { benchJudge } from "./bench-judge.js";
+import { benchJudge, benchTriage } from "./bench-judge.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 // dist/ is one level under packages/cli; corpus is at the repo root.
@@ -149,6 +150,17 @@ program
       repoRoot,
       env: process.env,
     });
+    for (const n of r.notes) console.error(n);
+    if (r.lines.length > 0) console.log(r.lines.join("\n"));
+    process.exit(r.code);
+  });
+
+program
+  .command("bench:triage")
+  .description("Measure whether the LLM judge separates ST-004 user setup steps from agent self-edit instructions.")
+  .option("--offline", "run with a stand-in client that asks no model; the numbers are not a measurement")
+  .action(async (opts: { offline?: boolean }) => {
+    const r = await benchTriage({ offline: opts.offline === true, repoRoot, env: process.env });
     for (const n of r.notes) console.error(n);
     if (r.lines.length > 0) console.log(r.lines.join("\n"));
     process.exit(r.code);

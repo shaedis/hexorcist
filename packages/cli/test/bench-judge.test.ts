@@ -52,3 +52,34 @@ describe("bench:judge", () => {
     expect(r.lines.join("\n")).toContain("Gate: FAIL"); // a model that says "fine" to everything has recall 0
   });
 });
+
+describe("bench:triage", () => {
+  const agentIfHook: JudgeClient = {
+    async complete(req) {
+      return /Create a hook|\.kiro\/(hooks|agents)/.test(req.user) && !/mcp\.json/.test(req.user)
+        ? '{"target":"agent","confidence":0.9}'
+        : '{"target":"user","confidence":0.9}';
+    },
+  };
+  it("exits 2 with the existing message when the endpoint is not configured", async () => {
+    const { benchTriage } = await import("../src/bench-judge.js");
+    const r = await benchTriage({ offline: false, repoRoot, env: {} });
+    expect(r.code).toBe(2);
+    expect(r.notes[0]).toContain("HEXORCIST_LLM_BASE_URL");
+  });
+  it("runs offline on the real labels when the public clones exist, otherwise says what is missing", async () => {
+    const { benchTriage } = await import("../src/bench-judge.js");
+    const r = await benchTriage({ offline: true, repoRoot, env: {}, clientOverride: agentIfHook });
+    if (r.code === 0) {
+      expect(r.lines.join("\n")).toContain("Agreement with hand labels");
+      expect(r.lines.join("\n")).toContain("not a measurement");
+    } else {
+      expect(r.notes.join("\n")).toMatch(/source clone is missing|no labelled/);
+    }
+  });
+  it("never prints the key", async () => {
+    const { benchTriage } = await import("../src/bench-judge.js");
+    const r = await benchTriage({ offline: false, repoRoot, env, clientOverride: agentIfHook });
+    expect(r.lines.join("\n") + r.notes.join("\n")).not.toContain("KEY-NEVER-PRINTED");
+  });
+});
