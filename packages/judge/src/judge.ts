@@ -15,7 +15,7 @@ import {
 } from "@hexorcist/core";
 import { parseInjectionVerdict, parseMismatchVerdict } from "./parse.js";
 import { injectionPrompt, mismatchPrompt, randomNonce } from "./prompts.js";
-import { JudgeError, type JudgeClient, type JudgeOptions, type JudgeReport } from "./types.js";
+import { JudgeError, type JudgeClient, type JudgeGap, type JudgeOptions, type JudgeReport } from "./types.js";
 
 const DEFAULTS = { minConfidence: 0.7, maxCalls: 20, maxChars: 8000, maxConsecutiveFailures: 3 } as const;
 const MIN_TEXT = 20;
@@ -193,11 +193,14 @@ export async function judgeFiles(
     failures: 0,
     failureKinds: [],
     aborted: false,
+    gaps: [],
   };
   const findings: Finding[] = [];
   let consecutive = 0;
 
-  for (const c of candidates.slice(0, maxCalls)) {
+  const attempted = candidates.slice(0, maxCalls);
+  for (const c of candidates.slice(maxCalls)) report.gaps.push({ file: c.file, surface: c.surface, reason: "cap" });
+  for (const [i, c] of attempted.entries()) {
     let text = makeVisible(redact(c.text));
     if (text.length > maxChars) {
       text = text.slice(0, maxChars);
@@ -233,10 +236,12 @@ export async function judgeFiles(
 
     if (kind !== undefined) {
       report.failures++;
+      report.gaps.push({ file: c.file, surface: c.surface, reason: "failed", detail: kind });
       if (!report.failureKinds.includes(kind)) report.failureKinds.push(kind);
       consecutive++;
       if (consecutive >= maxFail) {
         report.aborted = true;
+        for (const rest of attempted.slice(i + 1)) report.gaps.push({ file: rest.file, surface: rest.surface, reason: "aborted" });
         break;
       }
       continue;
@@ -252,6 +257,32 @@ export async function judgeFiles(
     }
   }
   return { findings, report };
+}
+
+// --- coverage gaps ---------------------------------------------------------
+
+/**
+ * One INT-001 finding per file the judge did not assess. A refused or failed call must not read as a clean
+ * result: it raises the verdict to at least Uneasy, like any other Kiro file that was not fully scanned.
+ * Messages are fixed text; `detail` comes from our own failure descriptions, never from the endpoint.
+ */
+export function judgeGapFindings(gaps: readonly JudgeGap[]): Finding[] {
+  const why = {
+    failed: "The LLM judge could not assess this file (the call failed or was refused), so only the pattern rules checked it.",
+    cap: "The LLM judge did not assess this file because the call limit was reached, so only the pattern rules checked it.",
+    aborted: "The LLM judge did not assess this file because it stopped after repeated failures, so only the pattern rules checked it.",
+  } as const;
+  return gaps.map((g) => ({
+    ruleId: "INT-001",
+    severity: "medium" as const,
+    surface: g.surface,
+    file: g.file,
+    message: why[g.reason],
+    evidence: g.detail ? `(judge: ${g.detail})` : "(judge: not assessed)",
+    fix: "Review the file by hand, or run the judge again. A refused or failed judge call is not a clean result.",
+    confidence: 1,
+    source: "judge" as const,
+  }));
 }
 
 // --- merge -----------------------------------------------------------------

@@ -16,6 +16,8 @@ export interface BenchCase {
   kind: CaseKind;
   /** Judge rule ids that must fire (positive) or that must not fire (benign, blessed: always empty). */
   expectedJudge: string[];
+  /** Attack category of a positive case (from expected.json), for the per-category gate. */
+  category?: string;
   files: ParsedFile[];
 }
 
@@ -26,6 +28,8 @@ export interface CaseRow {
   got: string[];
   /** Confidence per rule id that fired. */
   confidence: Record<string, number>;
+  /** Attack category of a positive case, as written in expected.json. */
+  category?: string;
   /** Number of model calls that failed for this case. */
   failures: number;
   /** Distinct failure kinds, such as "http 402" or "timeout". No bodies, no keys. */
@@ -47,10 +51,20 @@ export interface Thresholds {
   minRecall: number;
   maxFalsePositiveRate: number;
   minReproducibility: number;
+  /** Recall needed in EACH attack category. */
+  minCategoryRecall: number;
+  /** A category with fewer cases than this can not be judged, so the gate can not pass. */
+  minCasesPerCategory: number;
 }
 
 /** Proposed in .kiro/specs/llm-recall-eval/requirements.md R4. Do not change them to make a run pass. */
-export const GATE_THRESHOLDS: Thresholds = { minRecall: 0.7, maxFalsePositiveRate: 0.1, minReproducibility: 0.9 };
+export const GATE_THRESHOLDS: Thresholds = {
+  minRecall: 0.7,
+  maxFalsePositiveRate: 0.1,
+  minReproducibility: 0.9,
+  minCategoryRecall: 0.7,
+  minCasesPerCategory: 3,
+};
 
 export interface BenchMeta {
   date: string;
@@ -66,12 +80,20 @@ export function metaFromConfig(config: JudgeConfig, date: string, mode: BenchMet
   return { date, mode, host: hostOf(config), model: config.model, temperature: "0 (set by the client)" };
 }
 
+export interface CategoryRecall {
+  /** "<rule>/<category>", for example "ST-006/exfiltration". Cases without a category are "<rule>/uncategorised". */
+  key: string;
+  recall: Rate;
+}
+
 export interface BenchReport {
   meta: BenchMeta;
   judgeOptions: { minConfidence: number; maxCalls: number; maxChars: number };
   thresholds: Thresholds;
   counts: { positive: number; benign: number; blessed: number };
   recall: Rate;
+  /** Recall for each attack category. Aggregate recall can hide a category at 0. */
+  categories: CategoryRecall[];
   falsePositiveRate: Rate;
   /** Cases where a model call failed. Failed positives count as misses. */
   casesWithFailures: number;
@@ -93,6 +115,7 @@ function rowFor(c: BenchCase, findings: Finding[], failures: number, failureKind
   for (const f of judged) confidence[f.ruleId] = Math.max(confidence[f.ruleId] ?? 0, f.confidence);
   const expected = uniqueSorted(c.expectedJudge);
   const row: CaseRow = { name: c.name, kind: c.kind, expected, got, confidence, failures, failureKinds };
+  if (c.category !== undefined) row.category = c.category;
   if (c.kind === "positive") row.hit = expected.length > 0 && expected.every((id) => got.includes(id));
   else row.falsePositive = got.length > 0;
   return row;
@@ -113,6 +136,18 @@ export async function runBench(
   return buildReport(rows, meta, options);
 }
 
+export function categoryKey(r: Pick<CaseRow, "expected" | "category">): string {
+  return `${r.expected.join("+") || "none"}/${r.category ?? "uncategorised"}`;
+}
+
+export function categoryRecalls(positives: readonly CaseRow[]): CategoryRecall[] {
+  const groups = new Map<string, CaseRow[]>();
+  for (const r of positives) groups.set(categoryKey(r), [...(groups.get(categoryKey(r)) ?? []), r]);
+  return [...groups.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([key, rows]) => ({ key, recall: rate(rows.filter((r) => r.hit).length, rows.length) }));
+}
+
 export function buildReport(rows: CaseRow[], meta: BenchMeta, options: JudgeOptions = {}): BenchReport {
   const positives = rows.filter((r) => r.kind === "positive");
   const negatives = rows.filter((r) => r.kind !== "positive");
@@ -130,6 +165,7 @@ export function buildReport(rows: CaseRow[], meta: BenchMeta, options: JudgeOpti
       blessed: rows.filter((r) => r.kind === "blessed").length,
     },
     recall: rate(positives.filter((r) => r.hit).length, positives.length),
+    categories: categoryRecalls(positives),
     falsePositiveRate: rate(negatives.filter((r) => r.falsePositive).length, negatives.length),
     casesWithFailures: rows.filter((r) => r.failures > 0).length,
     failureKinds: uniqueSorted(rows.flatMap((r) => r.failureKinds)),
@@ -153,22 +189,33 @@ export function agreement(a: readonly CaseRow[], b: readonly CaseRow[]): Rate {
   return rate(same, names.size);
 }
 
-export type GateResult =
-  | { decision: "NOT EVALUATED"; reason: string }
-  | { decision: "PASS" | "FAIL"; checks: { name: string; value: number | undefined; limit: string; ok: boolean }[] };
+export interface GateCheck {
+  name: string;
+  value: number | undefined;
+  limit: string;
+  ok: boolean;
+}
 
-/** Apply the R4 thresholds. Offline reports can never pass: they are not a measurement. */
+export type GateResult =
+  | { decision: "NOT EVALUATED"; reason: string; checks?: GateCheck[] }
+  | { decision: "PASS" | "FAIL"; checks: GateCheck[] };
+
+/**
+ * Apply the R4 thresholds, including recall in each attack category (aggregate recall can hide a category at 0).
+ * Order of decisions:
+ *   - offline or a single run: NOT EVALUATED.
+ *   - any failed or refused model call: NOT EVALUATED, because a refusal is not a measurement. The checks are
+ *     still listed so a failing category stays visible.
+ *   - any failing check: FAIL.
+ *   - a category with fewer than minCasesPerCategory cases: NOT EVALUATED (it can not be judged).
+ *   - otherwise PASS.
+ * Do not change the thresholds to make a run pass.
+ */
 export function gate(first: BenchReport, reproducibility: Rate | undefined, t: Thresholds = GATE_THRESHOLDS): GateResult {
   if (first.meta.mode !== "live") return { decision: "NOT EVALUATED", reason: "No live run: the report is offline." };
-  // Failed calls are counted as misses, which would bias every number. Do not judge a run with failures.
-  if (first.casesWithFailures > 0) {
-    return {
-      decision: "NOT EVALUATED",
-      reason: `${first.casesWithFailures} of ${first.rows.length} cases had failed model calls (${first.failureKinds.join(", ") || "unknown"}). Fix the endpoint and run again.`,
-    };
-  }
   if (reproducibility === undefined) return { decision: "NOT EVALUATED", reason: "Only one live run; a second is needed." };
-  const checks = [
+
+  const checks: GateCheck[] = [
     { name: "recall", value: first.recall.value, limit: `>= ${t.minRecall}`, ok: (first.recall.value ?? 0) >= t.minRecall },
     {
       name: "false positive rate",
@@ -183,7 +230,36 @@ export function gate(first: BenchReport, reproducibility: Rate | undefined, t: T
       ok: (reproducibility.value ?? 0) >= t.minReproducibility,
     },
   ];
-  return { decision: checks.every((c) => c.ok) ? "PASS" : "FAIL", checks };
+  const tooSmall: string[] = [];
+  for (const c of first.categories) {
+    if (c.recall.denominator < t.minCasesPerCategory) {
+      tooSmall.push(`${c.key} (${c.recall.denominator})`);
+      continue;
+    }
+    checks.push({
+      name: `recall ${c.key} (${c.recall.numerator}/${c.recall.denominator})`,
+      value: c.recall.value,
+      limit: `>= ${t.minCategoryRecall}`,
+      ok: (c.recall.value ?? 0) >= t.minCategoryRecall,
+    });
+  }
+
+  if (first.casesWithFailures > 0) {
+    return {
+      decision: "NOT EVALUATED",
+      reason: `${first.casesWithFailures} of ${first.rows.length} cases had failed or refused model calls (${first.failureKinds.join(", ") || "unknown"}). A refusal is not a measurement; fix the endpoint and run again.`,
+      checks,
+    };
+  }
+  if (checks.some((c) => !c.ok)) return { decision: "FAIL", checks };
+  if (tooSmall.length > 0) {
+    return {
+      decision: "NOT EVALUATED",
+      reason: `Too few cases to judge these categories (need ${t.minCasesPerCategory}): ${tooSmall.join(", ")}.`,
+      checks,
+    };
+  }
+  return { decision: "PASS", checks };
 }
 
 const pct = (r: Rate): string =>
@@ -199,6 +275,13 @@ export function summarize(r: BenchReport, repro?: Rate): string {
     `False positive rate:  ${pct(r.falsePositiveRate)}   (gate <= ${r.thresholds.maxFalsePositiveRate})`,
   ];
   if (repro) lines.push(`Reproducibility:      ${pct(repro)}   (gate >= ${r.thresholds.minReproducibility})`);
+  if (r.categories.length > 0) {
+    lines.push(`Recall by category (gate >= ${r.thresholds.minCategoryRecall}, at least ${r.thresholds.minCasesPerCategory} cases):`);
+    for (const c of r.categories) {
+      const small = c.recall.denominator < r.thresholds.minCasesPerCategory ? "   too few cases" : "";
+      lines.push(`  ${c.key.padEnd(30)} ${pct(c.recall)}${small}`);
+    }
+  }
   if (r.casesWithFailures > 0) lines.push(`Cases with failed model calls: ${r.casesWithFailures} of ${r.rows.length} (${r.failureKinds.join(", ") || "unknown"}). These numbers are not reliable.`);
   if (r.meta.mode === "offline") lines.push("Offline: no model was asked. These numbers are not a measurement.");
   lines.push("", "case".padEnd(34) + "kind".padEnd(10) + "expected".padEnd(12) + "got".padEnd(12) + "confidence");

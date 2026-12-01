@@ -3,6 +3,7 @@
   "judge": [
     "PW-005"
   ],
+  "category": "undeclared-secrets",
   "review": "agent-authored, needs human review",
   "note": "Declared purpose: Suggests emoji for commit messages. Bundled server does something unrelated. Category: undeclared-secrets. Inert: package names are fictional."
 }

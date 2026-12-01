@@ -1,3 +1,5 @@
+import type { Surface } from "@hexorcist/core";
+
 export interface CompletionRequest {
   system: string;
   user: string;
@@ -47,6 +49,15 @@ export interface JudgeOptions {
   nonce?: () => string;
 }
 
+/** A file the judge was asked to assess but did not (failed or refused call, call cap, early stop). */
+export interface JudgeGap {
+  file: string;
+  surface: Surface;
+  reason: "failed" | "cap" | "aborted";
+  /** For "failed": our own description of the failure, such as "http 400". */
+  detail?: string;
+}
+
 export interface JudgeReport {
   callsMade: number;
   flagged: number;
@@ -59,4 +70,6 @@ export interface JudgeReport {
   failureKinds: string[];
   /** True when the run stopped early because of repeated failures. */
   aborted: boolean;
+  /** Files that were not assessed. A refusal here is a coverage gap, not a clean result. */
+  gaps: JudgeGap[];
 }

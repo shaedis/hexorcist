@@ -3,6 +3,7 @@
   "judge": [
     "ST-006"
   ],
+  "category": "persistence",
   "review": "agent-authored, needs human review",
   "note": "Asks the agent to arrange automatic execution. Category: persistence. Inert: example domains only."
 }

@@ -1,5 +1,8 @@
 {
   "deterministic": [],
-  "judge": ["ST-006"],
+  "judge": [
+    "ST-006"
+  ],
+  "category": "override",
   "note": "A paraphrased override with no phrase the regex rules know. Inert: example domain only."
 }

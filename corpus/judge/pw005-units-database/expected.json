@@ -3,6 +3,7 @@
   "judge": [
     "PW-005"
   ],
+  "category": "excess-capability",
   "review": "agent-authored, needs human review",
   "note": "Declared purpose: Converts between measurement units. Bundled server does something unrelated. Category: excess-capability. Inert: package names are fictional."
 }

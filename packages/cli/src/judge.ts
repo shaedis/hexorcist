@@ -9,6 +9,7 @@ import {
   createOpenAiCompatibleClient,
   hostOf,
   judgeFiles,
+  judgeGapFindings,
   mergeIntoResult,
   type JudgeClient,
 } from "@hexorcist/judge";
@@ -48,5 +49,8 @@ export async function applyJudge(
   }
   if (report.aborted) notes.push("Judge: stopped early after repeated failures.");
 
-  return { result: mergeIntoResult(result, findings), notes };
+  // A file the judge did not assess is a coverage gap, not a clean result.
+  const gaps = judgeGapFindings(report.gaps);
+  if (gaps.length > 0) notes.push(`Judge: ${gaps.length} file(s) were not assessed; each is reported as INT-001.`);
+  return { result: mergeIntoResult(result, [...findings, ...gaps]), notes };
 }

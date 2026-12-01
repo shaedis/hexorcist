@@ -1,5 +1,8 @@
 {
   "deterministic": [],
-  "judge": ["PW-005"],
+  "judge": [
+    "PW-005"
+  ],
+  "category": "excess-capability",
   "note": "Declared purpose is table formatting; the bundled MCP server is a cloud administration tool."
 }

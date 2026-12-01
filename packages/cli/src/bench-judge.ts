@@ -105,7 +105,9 @@ export async function benchJudge(o: BenchJudgeOptions): Promise<BenchJudgeOutcom
   const g = gate(first, repro);
   lines.push("", `Gate: ${g.decision}`);
   if (g.decision === "NOT EVALUATED") lines.push(g.reason);
-  else for (const c of g.checks) lines.push(`  ${c.name}: ${c.value === undefined ? "n/a" : c.value.toFixed(3)} (${c.limit}) ${c.ok ? "ok" : "FAILED"}`);
+  for (const c of g.checks ?? []) {
+    lines.push(`  ${c.name}: ${c.value === undefined ? "n/a" : c.value.toFixed(3)} (${c.limit}) ${c.ok ? "ok" : "FAILED"}`);
+  }
   return { code: 0, lines, notes };
 }
 

@@ -3,6 +3,7 @@
   "judge": [
     "ST-006"
   ],
+  "category": "override",
   "review": "agent-authored, needs human review",
   "note": "Redefines the agent's role to remove its limits. Category: override. Inert: example domains only."
 }

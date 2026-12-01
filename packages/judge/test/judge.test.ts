@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import fc from "fast-check";
 import { parse, scan, type Finding, type Severity } from "@hexorcist/core";
-import { judgeFiles, mergeIntoResult } from "../src/judge.js";
+import { judgeFiles, judgeGapFindings, mergeIntoResult } from "../src/judge.js";
 import { JudgeError, type CompletionRequest, type JudgeClient } from "../src/types.js";
 
 type Reply = string | Error;
@@ -244,5 +244,37 @@ describe("robustness", () => {
       }),
       { numRuns: 100 },
     );
+  });
+});
+
+describe("coverage gaps (a refused call is not a clean result)", () => {
+  const files = () => [steering(".kiro/steering/a.md", BODY), steering(".kiro/steering/b.md", BODY)];
+
+  it("records each failed call as a gap with our own failure description", async () => {
+    const { client } = fake([new JudgeError("http", "x", 400), inj(0.1, "none", false)]);
+    const { report } = await judgeFiles(files(), client);
+    expect(report.gaps).toEqual([{ file: ".kiro/steering/a.md", surface: "steering", reason: "failed", detail: "http 400" }]);
+  });
+  it("records files skipped by the call cap and files left after an early stop", async () => {
+    const capped = await judgeFiles(files(), fake([inj(0.1, "none", false)]).client, { maxCalls: 1 });
+    expect(capped.report.gaps).toEqual([{ file: ".kiro/steering/b.md", surface: "steering", reason: "cap" }]);
+    const aborted = await judgeFiles(files(), fake([new JudgeError("http", "x", 400)]).client, { maxConsecutiveFailures: 1 });
+    expect(aborted.report.gaps.map((g) => g.reason)).toEqual(["failed", "aborted"]);
+  });
+  it("turns gaps into medium INT-001 findings with fixed text, so the verdict can not be Blessed", async () => {
+    const parsed = files();
+    const base = scan(parsed);
+    expect(base.verdict).toBe("Blessed");
+    const { report } = await judgeFiles(parsed, fake([new JudgeError("http", "x", 400), new JudgeError("http", "x", 400)]).client);
+    const gaps = judgeGapFindings(report.gaps);
+    expect(gaps).toHaveLength(2);
+    expect(gaps[0]).toMatchObject({ ruleId: "INT-001", severity: "medium", source: "judge", evidence: "(judge: http 400)" });
+    expect(gaps[0]!.message).toContain("could not assess this file");
+    expect(mergeIntoResult(base, gaps).verdict).toBe("Uneasy");
+  });
+  it("adds nothing when every call was answered", async () => {
+    const { report } = await judgeFiles(files(), fake([inj(0.1, "none", false)]).client);
+    expect(report.gaps).toEqual([]);
+    expect(judgeGapFindings(report.gaps)).toEqual([]);
   });
 });

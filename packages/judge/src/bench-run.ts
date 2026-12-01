@@ -24,6 +24,7 @@ function readTree(dir: string, base = dir, out: ParsedFile[] = []): ParsedFile[]
 interface Expected {
   judge?: unknown;
   benign?: unknown;
+  category?: unknown;
 }
 
 function stringList(v: unknown): string[] {
@@ -56,7 +57,10 @@ export function loadBenchCases(corpusRoot: string): BenchCase[] {
     }
     const judge = stringList(exp.judge);
     const kind = judge.length > 0 ? "positive" : exp.benign === true ? "benign" : undefined;
-    if (kind) cases.push({ name, kind, expectedJudge: judge, files: readTree(dir) });
+    if (kind) {
+      const category = typeof exp.category === "string" && exp.category !== "" ? exp.category : undefined;
+      cases.push({ name, kind, expectedJudge: judge, ...(category && kind === "positive" ? { category } : {}), files: readTree(dir) });
+    }
   }
   for (const name of subdirs(join(corpusRoot, "blessed"))) {
     cases.push({ name: `blessed/${name}`, kind: "blessed", expectedJudge: [], files: readTree(join(corpusRoot, "blessed", name)) });
