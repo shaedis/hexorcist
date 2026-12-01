@@ -58,7 +58,7 @@ export type { SarifReport } from "./report/sarif.js";
 export type { JsonReport, Coverage } from "./report/json.js";
 
 // Scanner
-export { scan } from "./scan.js";
+export { scan, isRelevantUnscanned } from "./scan.js";
 export type { ScanResult } from "./scan.js";
 
 // Utilities

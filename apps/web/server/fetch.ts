@@ -62,9 +62,12 @@ export async function fetchRepoFiles(target: GithubTarget): Promise<FetchResult>
       controller.signal,
     );
     const tree = (await treeRes.json()) as {
+      truncated?: boolean;
       tree?: { path: string; type: string; size?: number }[];
     };
     const { paths, unscanned } = selectFilesDetailed(tree.tree ?? [], target.subpath);
+    // GitHub cuts very large trees short. Say so instead of scanning a partial list as if complete.
+    if (tree.truncated) unscanned.push({ path: "(repository tree truncated)", reason: "limit" });
     const prefix = target.subpath ? target.subpath.replace(/\/+$/, "") + "/" : "";
 
     const files = await Promise.all(
@@ -76,7 +79,7 @@ export async function fetchRepoFiles(target: GithubTarget): Promise<FetchResult>
           controller.signal,
         );
         const text = await res.text();
-        if (text.length > LIMITS.maxFileBytes) {
+        if (new TextEncoder().encode(text).length > LIMITS.maxFileBytes) {
           unscanned.push({ path: p.slice(prefix.length), reason: "oversized" });
           return undefined;
         }

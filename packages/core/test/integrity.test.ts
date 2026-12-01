@@ -150,3 +150,12 @@ describe("coverage in machine-readable output", () => {
 });
 
 void verdict;
+
+describe("redaction boundaries", () => {
+  it("redacts tokens glued to underscores or suffixes", async () => {
+    const { redact } = await import("../src/index.js");
+    const tok = "ghp_" + "A".repeat(40);
+    expect(redact(`x_${tok}`)).not.toContain(tok);
+    expect(redact(`${tok}_suffix`)).not.toContain(tok);
+  });
+});

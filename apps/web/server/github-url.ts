@@ -51,7 +51,9 @@ export function isRelevantPath(path: string): boolean {
   if (name === "POWER.md" || name === "plugin.json" || name === "mcp.json" || name === "AGENTS.md") {
     return true;
   }
+  if (name === "SKILL.md") return true;
   if (name.endsWith(".kiro.hook")) return true;
+  if (q.includes("/.kiro/agents/") && name.endsWith(".json")) return true;
   if (q.includes("/hooks/") && name.endsWith(".json")) return true;
   if (q.includes("/steering/") && name.endsWith(".md")) return true;
   if (q.includes("/.kiro/specs/") && name.endsWith(".md")) return true;

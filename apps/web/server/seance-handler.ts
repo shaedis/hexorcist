@@ -2,7 +2,7 @@
  * Séance handler: GitHub URL in, JsonReport out. Framework-agnostic so it can run
  * under the Vite dev middleware now and in a Lambda later.
  */
-import { allRules, parse, scan, toJsonReport, type Coverage, type JsonReport } from "@hexorcist/core";
+import { allRules, isRelevantUnscanned, parse, scan, toJsonReport, type Coverage, type JsonReport } from "@hexorcist/core";
 import { fetchRepoFiles, SeanceError, type FetchedFile } from "./fetch.js";
 import type { Unscanned } from "./github-url.js";
 import { parseGithubUrl } from "./github-url.js";
@@ -24,7 +24,7 @@ export function scanFetched(
     filesNotScanned: unscanned.length,
     symlinksNotFollowed: 0,
     foldersSkipped: [],
-    incomplete: unscanned.length > 0,
+    incomplete: unscanned.some(isRelevantUnscanned),
   };
   return {
     report: toJsonReport(result.findings, result.verdict, result.score, allRules, coverage),

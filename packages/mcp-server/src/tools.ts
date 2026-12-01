@@ -8,7 +8,7 @@
  *   the static RULE_DOCS table; locations are reduced to a restricted character set.
  */
 import { join } from "node:path";
-import { allRules, isRecognizedPath, parse, scan, type Finding, type Severity } from "@hexorcist/core";
+import { allRules, isRelevantUnscanned, parse, scan, type Finding, type Severity } from "@hexorcist/core";
 import { resolveWithin, walkFiles } from "@hexorcist/scan-fs";
 import { RULE_DOCS, SEVERITY_NOTE } from "./rule-docs.js";
 
@@ -90,7 +90,7 @@ function runScan(root: string): ScanOutput {
     walked.files.map((f) => parse(f.path, f.content)),
     { unscanned },
   );
-  const incomplete = unscanned.some((u) => u.reason === "limit" || isRecognizedPath(u.path));
+  const incomplete = unscanned.some(isRelevantUnscanned);
   const counts: Record<Severity, number> = { info: 0, low: 0, medium: 0, high: 0, critical: 0 };
   for (const f of result.findings) counts[f.severity]++;
   const shown = result.findings.slice(0, MAX_FINDINGS).map(toSafe);

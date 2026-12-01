@@ -47,6 +47,14 @@ function sortFindings(findings: Finding[]): Finding[] {
  * body (treated as a synthetic `always` steering file), so a poisoned
  * POWER.md is caught by the steering rules too.
  */
+/**
+ * Does an unscanned entry matter for the verdict? Yes when the file limit stopped the scan, when the
+ * path is a directory (trailing "/" or "."), or when the path is a recognised Kiro file.
+ */
+export function isRelevantUnscanned(u: { path: string; reason: string }): boolean {
+  return u.reason === "limit" || u.path === "." || u.path.endsWith("/") || isRecognizedPath(u.path);
+}
+
 export function scan(files: ParsedFile[], ctx: RuleContext = {}): ScanResult {
   const fullCtx: RuleContext = { ...ctx, files };
   const findings: Finding[] = [];
@@ -106,8 +114,8 @@ export function scan(files: ParsedFile[], ctx: RuleContext = {}): ScanResult {
 
   // INT-001: say so when a Kiro file was not read, so the verdict never claims coverage it lacks.
   for (const u of ctx.unscanned ?? []) {
-    if (u.reason !== "limit" && !isRecognizedPath(u.path)) continue;
-    const surface: Surface = u.reason === "limit" ? "steering" : parse(u.path, "").surface;
+    if (!isRelevantUnscanned(u)) continue;
+    const surface: Surface = u.reason === "limit" || !isRecognizedPath(u.path) ? "steering" : parse(u.path, "").surface;
     const why = { oversized: "it is too large", unreadable: "it could not be read", limit: "the file limit was reached" }[u.reason];
     findings.push(
       finding(

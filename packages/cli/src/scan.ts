@@ -8,7 +8,7 @@ import {
   toSarif,
   toJsonReport,
   allRules,
-  isRecognizedPath,
+  isRelevantUnscanned,
   type Coverage,
   type ParsedFile,
   type ScanResult,
@@ -32,7 +32,7 @@ export function scanPathDetailed(root: string): PathScan {
     ...walked.unscanned,
     ...(walked.skipped.truncated ? [{ path: "(file limit)", reason: "limit" as const }] : []),
   ];
-  const kiroUnscanned = unscanned.filter((u) => u.reason === "limit" || isRecognizedPath(u.path)).length;
+  const kiroUnscanned = unscanned.filter(isRelevantUnscanned).length;
   const coverage: Coverage = {
     filesScanned: walked.files.length,
     filesNotScanned: walked.unscanned.length,

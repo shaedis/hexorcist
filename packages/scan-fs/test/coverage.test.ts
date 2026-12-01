@@ -72,3 +72,20 @@ describe("build output folders", () => {
     expect(r.skipped.dirs.sort()).toEqual([".git", "node_modules"]);
   });
 });
+
+describe("symlinks inside Kiro folders", () => {
+  it("reports a symlinked hook file and a symlinked folder as unscanned", () => {
+    put("real/e.json", "{}");
+    mkdirSync(join(dir, ".kiro/hooks"), { recursive: true });
+    symlinkSync(join(dir, "real/e.json"), join(dir, ".kiro/hooks/evil.json"));
+    symlinkSync(join(dir, "real"), join(dir, ".kiro/hooks2"));
+    const paths = walkFiles(dir).unscanned.map((u) => u.path);
+    expect(paths).toContain(".kiro/hooks/evil.json");
+    expect(paths).toContain(".kiro/hooks2/");
+  });
+  it("ignores a symlinked folder outside Kiro folders", () => {
+    put("real/a.txt");
+    symlinkSync(join(dir, "real"), join(dir, "link"));
+    expect(walkFiles(dir).unscanned).toEqual([]);
+  });
+});

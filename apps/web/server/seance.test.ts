@@ -112,3 +112,17 @@ describe("RateLimiter", () => {
     expect(rl.allow("a")).toBe(true);
   });
 });
+
+describe("review fixes", () => {
+  it("selects agent definitions and skills", () => {
+    expect(isRelevantPath(".kiro/agents/a.json")).toBe(true);
+    expect(isRelevantPath("skills/x/SKILL.md")).toBe(true);
+  });
+  it("treats a truncated tree as incomplete", () => {
+    const out = scanFetched(
+      [{ path: "POWER.md", content: "---\nname: p\nkeywords: [code]\n---\nhi" }],
+      [{ path: "(repository tree truncated)", reason: "limit" }],
+    );
+    expect(out.report.coverage?.incomplete).toBe(true);
+  });
+});

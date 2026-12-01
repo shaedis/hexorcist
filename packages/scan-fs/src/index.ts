@@ -4,7 +4,7 @@
  * - Bounded file size and file count.
  * - Reports what it skipped so callers can say so.
  */
-import { lstatSync, readdirSync, readFileSync, realpathSync } from "node:fs";
+import { lstatSync, readdirSync, readFileSync, realpathSync, statSync } from "node:fs";
 import { basename, join, relative, resolve, sep } from "node:path";
 
 export interface WalkOptions {
@@ -78,7 +78,8 @@ export function walkFiles(root: string, options: WalkOptions = {}): WalkResult {
       entries = readdirSync(dir).sort();
     } catch {
       result.skipped.unreadable++;
-      result.unscanned.push({ path: relative(root, dir).split(sep).join("/") || ".", reason: "unreadable" });
+      const rel = relative(root, dir).split(sep).join("/");
+      result.unscanned.push({ path: rel ? rel + "/" : ".", reason: "unreadable" });
       return;
     }
     for (const entry of entries) {
@@ -93,6 +94,17 @@ export function walkFiles(root: string, options: WalkOptions = {}): WalkResult {
       }
       if (st.isSymbolicLink()) {
         result.skipped.symlinks++;
+        // Not followed, so not scanned. Report it so a symlinked hook or folder cannot read as clean.
+        const rel = relative(root, full).split(sep).join("/");
+        let isDir = false;
+        try {
+          isDir = statSync(full).isDirectory();
+        } catch {
+          // broken link: report it as a file
+        }
+        if (!isDir || insideKiro || KIRO_DIRS.has(entry)) {
+          result.unscanned.push({ path: isDir ? rel + "/" : rel, reason: "unreadable" });
+        }
       } else if (st.isDirectory()) {
         if (SKIP_ALWAYS.has(entry) || (SKIP_OUTSIDE_KIRO.has(entry) && !insideKiro)) {
           skipDir(entry);
