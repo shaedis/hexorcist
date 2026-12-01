@@ -46,4 +46,20 @@
 - Files: none
 - Tests: not run: no endpoint. HEXORCIST_LLM_BASE_URL, _MODEL and _API_KEY are all not set (repo-root .env missing, apps/web/.env has none, shell has none)
 - Notes: bench:judge (two runs) and bench:triage were not run live. No docs/judge-bench/<date>-<model>.json exists. Nothing was guessed or invented. To unblock: cp .env.sample .env, fill the three values, then follow docs/judge-bench/README.md.
+- Commit: 77011de
+
+
+## R4 — gate decision — 2026-12-01 18:25
+- Status: done
+- Files: docs/judge-bench/README.md
+- Tests: no live numbers
+- Notes: Gate: NOT EVALUATED (no live run). No runtime judge change. docs/judge.md 'Quality is unmeasured' was left as is because it must change only with real numbers. No judge-widen stub was written (that is only for PASS).
+- Commit: 77011de
+
+
+## Verification and final summary — 2026-12-01 18:25
+- Status: done
+- Files: all of the above
+- Tests: pnpm build exit 0; pnpm lint exit 0; pnpm typecheck exit 0; pnpm test → 28 files, 541 tests pass (baseline 363); pnpm bench:fp → 0 high/critical, 0.0% FP
+- Notes: Commits since baseline 3f2cb7b: see git log 3f2cb7b..HEAD. Live results: blocked (no endpoint). Gate: NOT EVALUATED, which allows nothing. Skipped: live run, gate numbers, docs/judge.md update, judge-widen stub. Confirmed: no push, no publish, no secrets printed, no runtime judge change. Open risk: the 36 new cases are agent-authored and need a human review before any gate result is trusted.
 - Commit: PENDING
