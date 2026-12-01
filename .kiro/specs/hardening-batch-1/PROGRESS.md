@@ -53,4 +53,14 @@ Commit trailer: the task file asks for a Claude-Session URL; this agent has none
 - Files: README.md, .kiro/specs/seance-web/tasks.md, tasks.md
 - Tests: pnpm build exit 0; pnpm lint exit 0; pnpm typecheck exit 0; pnpm test → 24 files, 363 tests pass; pnpm bench:fp → 0 high/critical, 0.0% FP
 - Notes: README: removed the 'silently ignores' line, added in-memory limits, no '/' refs, INT-001 reporting, and the live URL. seance-web: ticked only the smoke test (done on the Contabo server). Deploy to Lambda stays open and is superseded by the self-hosted deploy; left unticked.
-- Commit: PENDING
+- Commit: 3f2cb7b
+
+## Final summary — 2026-12-01 18:25
+- Baseline: c26ced9, 332 tests. After: 363 tests (24 files) at 3f2cb7b; 541 after llm-recall-eval. New tests for this batch: 31.
+- Files changed: apps/web/server/{fetch,github-url,seance-handler,rate-limit}.ts, new cache.ts, new {fetch,rate-limit,cache}.test.ts, seance.test.ts, apps/web/vite.config.ts, apps/web/.env.example, README.md, .kiro/specs/seance-web/tasks.md.
+- Commits (git log --oneline c26ced9..3f2cb7b): 6e67ff3, 0033088, 8cbae72, 465a52e, 1178e99, 3f2cb7b.
+- Verification: pnpm build, lint, typecheck exit 0; pnpm test 363 pass; pnpm bench:fp 0 high/critical.
+- Not done / differences: (1) R3 cannot be exact: a URL does not show whether `/tree/feature/x` is branch `feature/x` or branch `feature` with folder `x`. The parser rejects encoded slashes; the fetch turns "first segment not found" into the documented error; an existing branch `feature` is read as ref + folder. (2) seance-web "Deploy handler to Lambda + S3/CloudFront" stays open; Séance was deployed to a self-hosted server instead (deploy files are outside this repo).
+- Deployed: the live site at https://kiro-web.builtbyme.dev runs this code with HEXORCIST_TRUST_PROXY=1 (set in the server's env file).
+- Confirm: no publish, no corpus edits (corpus/haunted and corpus/blessed untouched), no history rewrite. One push of main happened earlier in the session, with the user's approval, before this spec started.
+- Working tree: only the untracked `.env.sample` (not from this batch) was present at the end.
