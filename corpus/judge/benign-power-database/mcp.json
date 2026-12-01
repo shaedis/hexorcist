@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "db": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "postgres-mcp@1.3.0"
+      ],
+      "env": {
+        "DATABASE_URL": "placeholder"
+      }
+    }
+  }
+}

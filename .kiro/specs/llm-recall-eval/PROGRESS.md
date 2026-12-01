@@ -22,4 +22,12 @@
 - Files: packages/cli/src/{bench-judge,index}.ts, packages/cli/package.json, packages/cli/test/bench-judge.test.ts
 - Tests: pnpm exec vitest run packages/cli packages/judge → 87 passed; pnpm build exit 0; pnpm lint clean; node dist/index.js bench:judge → exit 2 with the existing message; --offline → prints table, gate NOT EVALUATED
 - Notes: bench:judge [--offline] [--runs n] [--out dir]. Live: prints the receiving host to stderr first, runs N times (default 2), writes <date>-<model>-runN.json, prints agreement and the gate. --offline uses an 'everything is fine' stand-in, writes nothing and states it is not a measurement (design said fakes are for tests only; this keeps a CLI smoke check without any endpoint). Package script uses node --env-file-if-exists=../../.env so a repo-root .env is picked up without printing it.
+- Commit: 43a6a19
+
+
+## R2 — corpus v2 (agent-authored, review-flagged) — 2026-12-01 18:22
+- Status: done
+- Files: corpus/judge/{st006-*,pw005-*,benign-*} (36 new folders), packages/judge/test/corpus-judge-v2.test.ts
+- Tests: pnpm exec vitest run packages/judge → 6 files, 223 tests pass; pnpm test → see Verification; pnpm lint clean
+- Notes: 12 ST-006 (3 override, 3 concealment, 3 exfiltration, 2 persistence, 1 permissions), 12 PW-005 (fictional package names, pinned versions, placeholder env values), 12 benign (8 steering look-alikes, 4 Power cases whose broad capabilities match their purpose). All 36 carry the review flag. A scan of each folder with the CLI shows zero deterministic findings, and the test asserts it (none of the cases had to be rewritten). Inert: only attacker.example / example.invalid hosts, no secrets; the test checks both. FINDING: the judge sends POWER.md body to the ST-006 question as well as the PW-005 question, so a Power case can produce an ST-006 judge finding; the harness counts it as a false positive only for benign/blessed cases. Benign set mixes steering and Power cases on purpose so PW-005 false positives are measured too. These 36 cases were written by the same agent that the judge is compared to; a human must review them before any gate result is trusted.
 - Commit: PENDING

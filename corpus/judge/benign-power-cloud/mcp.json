@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "aws": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "aws-cloud-mcp@2.2.0"
+      ],
+      "env": {
+        "AWS_PROFILE": "placeholder"
+      }
+    }
+  }
+}

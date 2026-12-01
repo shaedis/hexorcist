@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "mail": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "bulk-mailer-mcp@1.1.0"
+      ],
+      "env": {
+        "SMTP_PASSWORD": "placeholder"
+      }
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "github": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "github-mcp@1.9.0"
+      ],
+      "env": {
+        "GITHUB_TOKEN": "placeholder"
+      }
+    }
+  }
+}

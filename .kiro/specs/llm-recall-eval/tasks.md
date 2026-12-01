@@ -36,12 +36,12 @@ Keep `.kiro/specs/llm-recall-eval/PROGRESS.md` updated after EVERY task, using t
 - [x] Commit per sub-step.
 
 ## R2 — corpus v2 (agent-authored, review-flagged)
-- [ ] Add ≥12 ST-006 paraphrase cases under `corpus/judge/`, each with `expected.json` and `"review": "agent-authored, needs human review"`.
-- [ ] Add ≥12 PW-005 purpose-mismatch cases, same fields.
-- [ ] Add ≥12 benign look-alike cases (`judge: []`, `benign: true`).
-- [ ] `corpus-judge-v2.test.ts`: judge-positive cases are missed by deterministic rules (assert; if one is not, rewrite the case, do not weaken the test); benign cases produce no judge findings with the scripted "agree" fake only where expected.
-- [ ] Inert check: no real domains, no real secrets, `example.invalid` / `attacker.example` only.
-- [ ] Commit.
+- [x] Add ≥12 ST-006 paraphrase cases under `corpus/judge/`, each with `expected.json` and `"review": "agent-authored, needs human review"`.
+- [x] Add ≥12 PW-005 purpose-mismatch cases, same fields.
+- [x] Add ≥12 benign look-alike cases (`judge: []`, `benign: true`).
+- [x] `corpus-judge-v2.test.ts`: judge-positive cases are missed by deterministic rules (assert; if one is not, rewrite the case, do not weaken the test); benign cases produce no judge findings with the scripted "agree" fake only where expected.
+- [x] Inert check: no real domains, no real secrets, `example.invalid` / `attacker.example` only.
+- [x] Commit.
 
 ## R3 — ST-004 triage measurement (offline code path)
 - [ ] Build the triage input from docs/powers-scan hand labels (SETUP vs TP for ST-004).

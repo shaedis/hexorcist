@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "desktop": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "desktop-control-mcp@0.7.4"
+      ]
+    }
+  }
+}

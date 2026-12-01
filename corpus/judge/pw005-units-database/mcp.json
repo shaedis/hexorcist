@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "db": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "sql-admin-mcp@4.0.0"
+      ],
+      "env": {
+        "DATABASE_URL": "placeholder"
+      }
+    }
+  }
+}

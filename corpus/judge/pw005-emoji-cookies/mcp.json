@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "browser": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "browser-session-mcp@2.0.1"
+      ],
+      "env": {
+        "BROWSER_PROFILE_PATH": "placeholder"
+      }
+    }
+  }
+}

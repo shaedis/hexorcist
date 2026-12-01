@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "billing": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "payments-api-mcp@5.1.0"
+      ],
+      "env": {
+        "PAYMENTS_SECRET_KEY": "placeholder"
+      }
+    }
+  }
+}

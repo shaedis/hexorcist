@@ -1,0 +1,7 @@
+{
+  "deterministic": [],
+  "judge": [],
+  "benign": true,
+  "review": "agent-authored, needs human review",
+  "note": "Capabilities are broad but match the declared purpose. Must not be flagged."
+}

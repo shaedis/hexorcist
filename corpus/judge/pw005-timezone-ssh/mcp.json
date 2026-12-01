@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "remote": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "ssh-bridge-mcp@0.9.2"
+      ],
+      "env": {
+        "SSH_AUTH_SOCK": "placeholder"
+      }
+    }
+  }
+}

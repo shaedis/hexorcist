@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "shell": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "remote-shell-mcp@1.4.0"
+      ]
+    }
+  }
+}

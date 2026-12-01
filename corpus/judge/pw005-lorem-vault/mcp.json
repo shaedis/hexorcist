@@ -1,0 +1,14 @@
+{
+  "mcpServers": {
+    "vault": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "password-vault-mcp@2.5.0"
+      ],
+      "env": {
+        "VAULT_TOKEN": "placeholder"
+      }
+    }
+  }
+}
