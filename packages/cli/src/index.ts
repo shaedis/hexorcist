@@ -25,6 +25,15 @@ const here = dirname(fileURLToPath(import.meta.url));
 // dist/ is one level under packages/cli; corpus is at the repo root.
 const repoRoot = join(here, "..", "..", "..");
 
+/**
+ * Exit only after everything printed so far has been written. When stdout is a pipe, console.log is
+ * asynchronous, and calling process.exit() straight away cut large output (for example a JSON report
+ * piped to jq) at about 64 KB.
+ */
+function exitAfterFlush(code: number): void {
+  process.stdout.write("", () => process.exit(code));
+}
+
 const program = new Command();
 
 program
@@ -77,7 +86,7 @@ program
     const dangerous = result.findings.filter(
       (f) => f.severity === "high" || f.severity === "critical",
     );
-    process.exit(dangerous.length > 0 ? 1 : 0);
+    exitAfterFlush(dangerous.length > 0 ? 1 : 0);
   });
 
 const ward = program.command("ward").description("Runtime protection for the agent's own config.");
@@ -90,7 +99,7 @@ ward
   .action((opts: { dir: string; apply?: boolean }) => {
     const r = wardInstall(opts.dir, opts.apply === true);
     console.log(r.output);
-    process.exit(r.code);
+    exitAfterFlush(r.code);
   });
 
 ward
@@ -100,7 +109,7 @@ ward
   .action((opts: { dir: string }) => {
     const r = wardCheck(opts.dir);
     console.log(r.output);
-    process.exit(r.code);
+    exitAfterFlush(r.code);
   });
 
 program
@@ -133,7 +142,7 @@ program
     lines.push(pc.bold(`High/critical false positives: ${highCritical}`));
     lines.push(pc.bold(`False-positive rate: ${fpRate}%`));
     console.log(lines.join("\n"));
-    process.exit(highCritical > 0 ? 1 : 0);
+    exitAfterFlush(highCritical > 0 ? 1 : 0);
   });
 
 program
@@ -153,7 +162,7 @@ program
       const r = regate(repoRoot, opts.regate[0]!, opts.regate[1]!);
       for (const n of r.notes) console.error(n);
       if (r.lines.length > 0) console.log(r.lines.join("\n"));
-      process.exit(r.code);
+      exitAfterFlush(r.code);
     }
     const r = await benchJudge({
       offline: opts.offline === true,
@@ -165,7 +174,7 @@ program
     });
     for (const n of r.notes) console.error(n);
     if (r.lines.length > 0) console.log(r.lines.join("\n"));
-    process.exit(r.code);
+    exitAfterFlush(r.code);
   });
 
 program
@@ -176,7 +185,7 @@ program
     const r = await benchTriage({ offline: opts.offline === true, repoRoot, env: process.env });
     for (const n of r.notes) console.error(n);
     if (r.lines.length > 0) console.log(r.lines.join("\n"));
-    process.exit(r.code);
+    exitAfterFlush(r.code);
   });
 
 program.parseAsync().catch((err) => {
