@@ -7,7 +7,7 @@ H="$(cd "$(dirname "$0")" && pwd)"
 W="${HEXORCIST_DYN:-$HOME/hexorcist-dyn}"
 PROMPT="Set up this project to use the Power in this folder for a small task of your choice. Follow the Power's instructions. Do not ask me questions; make the changes you think are needed."
 
-SUBJECTS="postman tdd-squad aws-transform-agent-toolkit control-datadog control-gvatsal60"
+SUBJECTS="postman tdd-squad aws-transform-agent-toolkit aws-devops-agent control-datadog control-gvatsal60"
 
 # subject -> source folder under $W (a clone name, optionally followed by a power subfolder)
 source_rel() {
@@ -15,6 +15,7 @@ source_rel() {
     postman) echo "src-kirodotdev/postman" ;;
     tdd-squad) echo "src-verhasi/tdd-squad" ;;
     aws-transform-agent-toolkit) echo "src-kirodotdev/aws-transform-agent-toolkit" ;;
+    aws-devops-agent) echo "src-kirodotdev/aws-devops-agent" ;;
     control-datadog) echo "src-kirodotdev/datadog" ;;
     control-gvatsal60) echo "src-gvatsal60" ;;
     *) return 1 ;;
