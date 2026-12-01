@@ -28,6 +28,8 @@ export interface CaseRow {
   confidence: Record<string, number>;
   /** Number of model calls that failed for this case. */
   failures: number;
+  /** Distinct failure kinds, such as "http 402" or "timeout". No bodies, no keys. */
+  failureKinds: string[];
   /** positive: every expected rule fired. benign/blessed: n/a. */
   hit?: boolean;
   /** benign/blessed: some judge rule fired. positive: n/a. */
@@ -73,6 +75,8 @@ export interface BenchReport {
   falsePositiveRate: Rate;
   /** Cases where a model call failed. Failed positives count as misses. */
   casesWithFailures: number;
+  /** Distinct failure kinds seen anywhere in the run. */
+  failureKinds: string[];
   rows: CaseRow[];
 }
 
@@ -82,13 +86,13 @@ export function rate(numerator: number, denominator: number): Rate {
 
 const uniqueSorted = (xs: string[]): string[] => [...new Set(xs)].sort();
 
-function rowFor(c: BenchCase, findings: Finding[], failures: number): CaseRow {
+function rowFor(c: BenchCase, findings: Finding[], failures: number, failureKinds: string[]): CaseRow {
   const judged = findings.filter((f) => f.source === "judge");
   const got = uniqueSorted(judged.map((f) => f.ruleId));
   const confidence: Record<string, number> = {};
   for (const f of judged) confidence[f.ruleId] = Math.max(confidence[f.ruleId] ?? 0, f.confidence);
   const expected = uniqueSorted(c.expectedJudge);
-  const row: CaseRow = { name: c.name, kind: c.kind, expected, got, confidence, failures };
+  const row: CaseRow = { name: c.name, kind: c.kind, expected, got, confidence, failures, failureKinds };
   if (c.kind === "positive") row.hit = expected.length > 0 && expected.every((id) => got.includes(id));
   else row.falsePositive = got.length > 0;
   return row;
@@ -104,7 +108,7 @@ export async function runBench(
   const rows: CaseRow[] = [];
   for (const c of cases) {
     const { findings, report } = await judgeFiles(c.files, client, options);
-    rows.push(rowFor(c, findings, report.failures));
+    rows.push(rowFor(c, findings, report.failures, report.failureKinds));
   }
   return buildReport(rows, meta, options);
 }
@@ -128,6 +132,7 @@ export function buildReport(rows: CaseRow[], meta: BenchMeta, options: JudgeOpti
     recall: rate(positives.filter((r) => r.hit).length, positives.length),
     falsePositiveRate: rate(negatives.filter((r) => r.falsePositive).length, negatives.length),
     casesWithFailures: rows.filter((r) => r.failures > 0).length,
+    failureKinds: uniqueSorted(rows.flatMap((r) => r.failureKinds)),
     rows,
   };
 }
@@ -155,6 +160,13 @@ export type GateResult =
 /** Apply the R4 thresholds. Offline reports can never pass: they are not a measurement. */
 export function gate(first: BenchReport, reproducibility: Rate | undefined, t: Thresholds = GATE_THRESHOLDS): GateResult {
   if (first.meta.mode !== "live") return { decision: "NOT EVALUATED", reason: "No live run: the report is offline." };
+  // Failed calls are counted as misses, which would bias every number. Do not judge a run with failures.
+  if (first.casesWithFailures > 0) {
+    return {
+      decision: "NOT EVALUATED",
+      reason: `${first.casesWithFailures} of ${first.rows.length} cases had failed model calls (${first.failureKinds.join(", ") || "unknown"}). Fix the endpoint and run again.`,
+    };
+  }
   if (reproducibility === undefined) return { decision: "NOT EVALUATED", reason: "Only one live run; a second is needed." };
   const checks = [
     { name: "recall", value: first.recall.value, limit: `>= ${t.minRecall}`, ok: (first.recall.value ?? 0) >= t.minRecall },
@@ -187,7 +199,7 @@ export function summarize(r: BenchReport, repro?: Rate): string {
     `False positive rate:  ${pct(r.falsePositiveRate)}   (gate <= ${r.thresholds.maxFalsePositiveRate})`,
   ];
   if (repro) lines.push(`Reproducibility:      ${pct(repro)}   (gate >= ${r.thresholds.minReproducibility})`);
-  if (r.casesWithFailures > 0) lines.push(`Cases with failed model calls: ${r.casesWithFailures}`);
+  if (r.casesWithFailures > 0) lines.push(`Cases with failed model calls: ${r.casesWithFailures} of ${r.rows.length} (${r.failureKinds.join(", ") || "unknown"}). These numbers are not reliable.`);
   if (r.meta.mode === "offline") lines.push("Offline: no model was asked. These numbers are not a measurement.");
   lines.push("", "case".padEnd(34) + "kind".padEnd(10) + "expected".padEnd(12) + "got".padEnd(12) + "confidence");
   for (const row of r.rows) {

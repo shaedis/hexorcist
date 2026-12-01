@@ -74,6 +74,15 @@ export async function benchJudge(o: BenchJudgeOptions): Promise<BenchJudgeOutcom
   const runCount = o.offline ? 1 : Math.max(1, Math.min(5, Math.round(o.runs)));
   for (let i = 1; i <= runCount; i++) {
     const report = await runBenchFromCorpus(corpusRoot, client, meta);
+    // Every call failed: this says nothing about the model. Stop, write nothing, and say why.
+    if (!o.offline && report.rows.length > 0 && report.casesWithFailures === report.rows.length) {
+      const hint = report.failureKinds.some((k) => k.endsWith("402")) ? " HTTP 402 usually means the account has no credit or quota." : "";
+      return {
+        code: 2,
+        lines,
+        notes: [...notes, `hexorcist: every model call failed (${report.failureKinds.join(", ") || "unknown"}).${hint} No report was written.`],
+      };
+    }
     runs.push(report);
     if (!o.offline) notes.push(`Wrote ${writeReport(o.outDir, report, `run${i}`)}`);
   }
@@ -110,5 +119,9 @@ export async function benchTriage(o: Pick<BenchJudgeOptions, "offline" | "repoRo
   }
   if (input.rows.length === 0) return { code: 2, lines: [], notes: [...notes, "hexorcist: no labelled ST-004 rows with sources found."] };
   const result = await runTriage(input.rows, client);
+  if (!o.offline && result.confusion.errors === result.outcomes.length) {
+    const hint = result.errorKinds.some((k) => k.endsWith("402")) ? " HTTP 402 usually means the account has no credit or quota." : "";
+    return { code: 2, lines: [], notes: [...notes, `hexorcist: every model call failed (${result.errorKinds.join(", ") || "unknown"}).${hint}`] };
+  }
   return { code: 0, lines: [summarizeTriage(result, o.offline ? "offline" : "live")], notes };
 }

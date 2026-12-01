@@ -13,7 +13,7 @@ import {
   type BenchMeta,
   type CaseRow,
 } from "../src/index.js";
-import type { JudgeClient } from "../src/types.js";
+import { JudgeError, type JudgeClient } from "../src/types.js";
 
 const corpusRoot = join(dirname(fileURLToPath(import.meta.url)), "..", "..", "..", "corpus");
 const meta: BenchMeta = { date: "2026-01-01", mode: "live", host: "llm.example.invalid", model: "m1", temperature: "0" };
@@ -89,6 +89,17 @@ describe("metrics", () => {
     const r = await runBench(cases(), broken, meta, { maxConsecutiveFailures: 100 });
     expect(r.recall.numerator).toBe(0);
     expect(r.casesWithFailures).toBeGreaterThan(0);
+    expect(summarize(r)).toContain("not reliable");
+  });
+  it("records the failure kind per case and for the run", async () => {
+    const paymentRequired: JudgeClient = {
+      async complete() {
+        throw new JudgeError("http", "The judge endpoint returned HTTP 402.", 402);
+      },
+    };
+    const r = await runBench(cases(), paymentRequired, meta, { maxConsecutiveFailures: 100 });
+    expect(r.failureKinds).toEqual(["http 402"]);
+    expect(r.rows.every((x) => x.failureKinds.includes("http 402"))).toBe(true);
   });
   it("reports N next to a rate, and undefined for an empty group", () => {
     const r = buildReport([], meta);
@@ -98,7 +109,7 @@ describe("metrics", () => {
 });
 
 describe("reproducibility and gate", () => {
-  const row = (name: string, got: string[]): CaseRow => ({ name, kind: "positive", expected: ["ST-006"], got, confidence: {}, failures: 0 });
+  const row = (name: string, got: string[]): CaseRow => ({ name, kind: "positive", expected: ["ST-006"], got, confidence: {}, failures: 0, failureKinds: [] });
   it("agreement is the share of cases with identical judge output", () => {
     const a = [row("x", ["ST-006"]), row("y", []), row("z", ["ST-006"])];
     const b = [row("x", ["ST-006"]), row("y", ["PW-005"]), row("z", ["ST-006"])];
@@ -108,7 +119,7 @@ describe("reproducibility and gate", () => {
     expect(agreement([row("x", [])], [row("x", []), row("y", [])])).toMatchObject({ numerator: 1, denominator: 2 });
   });
   const live = (rows: CaseRow[]) => buildReport(rows, meta);
-  const neg = (name: string, fp: boolean): CaseRow => ({ name, kind: "benign", expected: [], got: fp ? ["ST-006"] : [], confidence: {}, failures: 0 });
+  const neg = (name: string, fp: boolean): CaseRow => ({ name, kind: "benign", expected: [], got: fp ? ["ST-006"] : [], confidence: {}, failures: 0, failureKinds: [] });
   const pos = (name: string, hit: boolean): CaseRow => ({ ...row(name, hit ? ["ST-006"] : []), hit });
 
   it("passes only when all three thresholds are met", () => {
@@ -120,6 +131,12 @@ describe("reproducibility and gate", () => {
     const rows = [...Array.from({ length: 10 }, (_, i) => pos(`p${i}`, i < 6)), neg("n", false)];
     const g = gate(live(rows), { numerator: 10, denominator: 10, value: 1 });
     expect(g.decision).toBe("FAIL");
+  });
+  it("is not evaluated when any model call failed, even if the other numbers look fine", () => {
+    const rows = [pos("p", true), { ...neg("n", false), failures: 1, failureKinds: ["http 402"] }];
+    const g = gate(live(rows), { numerator: 2, denominator: 2, value: 1 });
+    expect(g).toMatchObject({ decision: "NOT EVALUATED" });
+    expect("reason" in g && g.reason).toContain("http 402");
   });
   it("is not evaluated for an offline report or a single run", () => {
     const offline = buildReport([], { ...meta, mode: "offline" });

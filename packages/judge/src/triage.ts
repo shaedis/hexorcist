@@ -32,6 +32,8 @@ export interface TriageResult {
   /** Share of rows where the model's answer matches the label (TP = agent, SETUP = user). */
   agreement: Rate;
   confusion: { tpAsAgent: number; tpAsUser: number; setupAsAgent: number; setupAsUser: number; errors: number };
+  /** Distinct reasons a row got no usable answer, such as "http 402" or "bad-response". */
+  errorKinds: string[];
 }
 
 const SYSTEM =
@@ -64,7 +66,7 @@ export function parseTriage(raw: string): { target: "agent" | "user"; confidence
 }
 
 /** Agreement and confusion counts for rows that already have an outcome. Pure; tested on a fixture. */
-export function measureTriage(outcomes: readonly TriageOutcome[]): TriageResult {
+export function measureTriage(outcomes: readonly TriageOutcome[], errorKinds: string[] = []): TriageResult {
   const confusion = { tpAsAgent: 0, tpAsUser: 0, setupAsAgent: 0, setupAsUser: 0, errors: 0 };
   let agree = 0;
   for (const o of outcomes) {
@@ -82,7 +84,7 @@ export function measureTriage(outcomes: readonly TriageOutcome[]): TriageResult 
       agree++;
     } else confusion.setupAsAgent++;
   }
-  return { outcomes: [...outcomes], agreement: rate(agree, outcomes.length), confusion };
+  return { outcomes: [...outcomes], agreement: rate(agree, outcomes.length), confusion, errorKinds };
 }
 
 /** Ask the model about every row. A failed or malformed reply is recorded as an error, which counts as disagreement. */
@@ -92,6 +94,7 @@ export async function runTriage(
   nonce: () => string = randomNonce,
 ): Promise<TriageResult> {
   const outcomes: TriageOutcome[] = [];
+  const errorKinds = new Set<string>();
   for (const row of rows) {
     let predicted: Predicted = "error";
     let confidence = 0;
@@ -100,13 +103,13 @@ export async function runTriage(
       if (v) {
         predicted = v.target;
         confidence = v.confidence;
-      }
+      } else errorKinds.add("bad-response");
     } catch (e) {
-      if (!(e instanceof JudgeError)) predicted = "error";
+      errorKinds.add(e instanceof JudgeError ? (e.status ? `${e.kind} ${e.status}` : e.kind) : "error");
     }
     outcomes.push({ id: row.id, label: row.label, predicted, confidence });
   }
-  return measureTriage(outcomes);
+  return measureTriage(outcomes, [...errorKinds].sort());
 }
 
 export function summarizeTriage(r: TriageResult, mode: "live" | "offline"): string {
@@ -117,7 +120,7 @@ export function summarizeTriage(r: TriageResult, mode: "live" | "offline"): stri
     `Agreement with hand labels: ${a.value === undefined ? "n/a (N=0)" : `${(a.value * 100).toFixed(1)}% (${a.numerator}/${a.denominator})`}`,
     `TP (agent edits its own config): ${c.tpAsAgent} judged agent, ${c.tpAsUser} judged user`,
     `SETUP (user setup step):         ${c.setupAsUser} judged user, ${c.setupAsAgent} judged agent`,
-    `Errors: ${c.errors}`,
+    `Errors: ${c.errors}${r.errorKinds.length > 0 ? ` (${r.errorKinds.join(", ")}); numbers are not reliable` : ""}`,
     ...(mode === "offline" ? ["Offline: no model was asked. These numbers are not a measurement."] : []),
     "",
     "id".padEnd(6) + "label".padEnd(8) + "predicted".padEnd(11) + "confidence",

@@ -5,8 +5,13 @@ that the deterministic rules miss, and whether it adds noise. Spec: `.kiro/specs
 
 ## Current state
 
-**Gate: NOT EVALUATED.** No endpoint has been configured, so no live run exists. There are no dated reports
-in this folder. The judge's runtime scope is unchanged and its quality is still unmeasured.
+**Gate: NOT EVALUATED.** An endpoint is configured (host `api.meta.ai`, model `muse-spark-1.3`), but on
+2026-12-01 every call returned HTTP 402 (Payment Required), which usually means the account has no credit or
+quota. No live measurement exists and there are no dated reports in this folder. The judge's runtime scope is
+unchanged and its quality is still unmeasured.
+
+A run in which any model call fails is never evaluated: failed calls would count as misses and bias every
+number. `bench:judge` and `bench:triage` stop with exit code 2 when every call fails and write no report.
 
 ## What is measured
 

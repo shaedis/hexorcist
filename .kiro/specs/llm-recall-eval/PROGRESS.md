@@ -63,3 +63,12 @@
 - Tests: pnpm build exit 0; pnpm lint exit 0; pnpm typecheck exit 0; pnpm test → 28 files, 541 tests pass (baseline 363); pnpm bench:fp → 0 high/critical, 0.0% FP
 - Notes: Commits since baseline 3f2cb7b: see git log 3f2cb7b..HEAD. Live results: blocked (no endpoint). Gate: NOT EVALUATED, which allows nothing. Skipped: live run, gate numbers, docs/judge.md update, judge-widen stub. Confirmed: no push, no publish, no secrets printed, no runtime judge change. Open risk: the 36 new cases are agent-authored and need a human review before any gate result is trusted.
 - Commit: fcfa480
+
+## Live run attempt — 2026-12-01 18:37
+- Status: blocked
+- Endpoint env (set / not set only): HEXORCIST_LLM_BASE_URL set; HEXORCIST_LLM_MODEL set; HEXORCIST_LLM_API_KEY set (repo-root `.env`, git-ignored). Host `api.meta.ai`, model `muse-spark-1.3` (no key or path recorded).
+- Tests: `pnpm --filter @hexorcist/cli bench:judge` → all 41 cases had failed calls (`http 402`); a single ping probe → `http 402`. `bench:triage` → 9 of 9 rows errored (`http 402`). Not a measurement.
+- Notes: HTTP 402 is Payment Required: the account behind the key has no credit or quota (my reading; the endpoint gave no other detail and the client never records response bodies). I can not fix that. Two bug fixes found by this run: (1) the first run printed "Gate: FAIL" and wrote two report files although every call had failed; both files were deleted and are not evidence. The gate now returns NOT EVALUATED when any call failed, reports record failure kinds, and both commands exit 2 and write nothing when every call fails. (2) `bench:triage` printed 0% agreement for all-error rows; it now exits 2 with the failure kind. Tests added for both.
+- Gate: NOT EVALUATED. No runtime judge change.
+- Next: restore credit or quota for the key (or give another key), then run `pnpm --filter @hexorcist/cli bench:judge` and `bench:triage`.
+- Commit: PENDING

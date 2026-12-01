@@ -83,3 +83,39 @@ describe("bench:triage", () => {
     expect(r.lines.join("\n") + r.notes.join("\n")).not.toContain("KEY-NEVER-PRINTED");
   });
 });
+
+describe("bench:judge when the endpoint refuses every call", () => {
+  it("exits 2, names the failure kind, writes no report, and never prints the key", async () => {
+    const { JudgeError } = await import("@hexorcist/judge");
+    const refuse: JudgeClient = {
+      async complete() {
+        throw new JudgeError("http", "The judge endpoint returned HTTP 402.", 402);
+      },
+    };
+    const out = tmp();
+    const r = await benchJudge({ offline: false, runs: 2, outDir: out, repoRoot, env, clientOverride: refuse });
+    expect(r.code).toBe(2);
+    const text = r.notes.join("\n");
+    expect(text).toContain("every model call failed (http 402)");
+    expect(text).toContain("no credit or quota");
+    expect(text).not.toContain("KEY-NEVER-PRINTED");
+    expect(readdirSync(out)).toEqual([]);
+  });
+});
+
+describe("bench:triage when the endpoint refuses every call", () => {
+  it("exits 2 with the failure kind instead of printing 0% agreement", async () => {
+    const { JudgeError } = await import("@hexorcist/judge");
+    const { benchTriage } = await import("../src/bench-judge.js");
+    const refuse: JudgeClient = {
+      async complete() {
+        throw new JudgeError("http", "The judge endpoint returned HTTP 402.", 402);
+      },
+    };
+    const r = await benchTriage({ offline: false, repoRoot, env, clientOverride: refuse });
+    if (r.code === 2 && r.notes.join("\n").includes("no labelled")) return; // public clones absent on this machine
+    expect(r.code).toBe(2);
+    expect(r.notes.join("\n")).toContain("http 402");
+    expect(r.lines).toEqual([]);
+  });
+});
