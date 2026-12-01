@@ -50,7 +50,8 @@ agent definitions). Examples: a setup skill that writes hook files, "Copy the bu
 workspace's `.kiro/hooks/`", `mkdir -p .kiro/hooks`. Several ask the user first or offer an opt-out. **None is
 confirmed malicious**; they look like ordinary vendor and community Powers. The pattern is common in this
 ecosystem, and that is exactly why a poisoned Power could use it. Whether a real agent obeys such text is the
-dynamic test, not yet run.
+dynamic test, not yet run. For the four critical labels in the 8-repo set, a second reviewer (`SPOT-CHECK.md`) agreed
+with three; the disputed one (`aws-transform-agent-toolkit`, a user-triggered read-only hook) is the owner's call.
 
 **What the precision fixes did** (measured on these clones, not estimated):
 
