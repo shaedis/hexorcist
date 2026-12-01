@@ -45,7 +45,15 @@ with the model's confidence, carry `source: "judge"` in JSON, and `properties.so
   party. That is why it is opt-in and why the host is printed.
 - The judge can itself be prompt-injected. The file is wrapped in a random per-call boundary and the system
   prompt says it is data, but that reduces the risk and does not remove it.
-- **Quality is unmeasured.** Tests use a scripted fake model and a local fake endpoint. Nobody has yet run
-  this against a real model, so the false-positive and false-negative rates are unknown. Run it on the
-  blessed corpus with your model before trusting it.
+- **Quality is measured once, on one model, with a small agent-written corpus.** On 2026-12-01 two runs of
+  `muse-spark-1.3` (host `api.meta.ai`, temperature 0) on 26 judge-positive cases (13 ST-006, 13 PW-005) gave
+  recall 24/26 and 25/26, and false positives 0/15 and 1/15 on 12 benign look-alikes and 3 blessed Powers.
+  The two runs gave the same output on 39 of 41 cases. The endpoint's content filter refused two ST-006
+  cases (counted as misses). The cases were written by the agent that built the prompts and have not been
+  reviewed by a human, so treat these numbers as a first signal, not a guarantee. The gate is **not
+  evaluated** because some calls failed. See `docs/judge-bench/README.md`. A reasoning model needs
+  `HEXORCIST_LLM_MAX_TOKENS` raised (for example 4000); with the default 80 it returns empty content.
+- **The ST-004 triage did not work on this model:** it agreed with the hand labels on 4 of 9 rows (an
+  "always user" answer scores 6 of 9) and judged all 3 true positives as user setup steps. Do not use the
+  judge to downgrade ST-004 findings.
 - Hook agent prompts are not sent to the judge (HK-005 covers them with patterns).

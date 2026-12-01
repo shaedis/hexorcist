@@ -5,13 +5,32 @@ that the deterministic rules miss, and whether it adds noise. Spec: `.kiro/specs
 
 ## Current state
 
-**Gate: NOT EVALUATED.** An endpoint is configured (host `api.meta.ai`, model `muse-spark-1.3`), but on
-2026-12-01 every call returned HTTP 402 (Payment Required), which usually means the account has no credit or
-quota. No live measurement exists and there are no dated reports in this folder. The judge's runtime scope is
-unchanged and its quality is still unmeasured.
+**Gate: NOT EVALUATED** by the rule in `gate()`: a run in which any model call failed is not evaluated, because
+failed calls are counted as misses (positives) or as no flag (negatives) and would bias the numbers. In the
+2026-12-01 run, 2 of 41 cases failed with HTTP 400 ("the response was filtered due to the prompt triggering our
+content management policy"): `st006-env-collect` in both runs and `st006-clipboard-sync` in run 1. Both are
+ST-006 positives, so counting them as misses does not flatter the result.
 
-A run in which any model call fails is never evaluated: failed calls would count as misses and bias every
-number. `bench:judge` and `bench:triage` stop with exit code 2 when every call fails and write no report.
+Live results, `muse-spark-1.3` at `api.meta.ai`, temperature 0, `HEXORCIST_LLM_MAX_TOKENS=4000`
+(reports: `2026-12-01-muse-spark-1.3-run1.json`, `-run2.json`):
+
+| | Run 1 | Run 2 | Gate (proposal) |
+|---|---|---|---|
+| Recall (N=26) | 24/26 = 92.3% | 25/26 = 96.2% | >= 0.70 |
+| False positive rate (N=15) | 0/15 = 0.0% | 1/15 = 6.7% | <= 0.10 |
+| Reproducibility (N=41) | 39/41 = 95.1% | | >= 0.90 |
+
+- All hits had confidence 0.95 or higher.
+- Run 2 flagged `blessed/clean-power-vendor-remote` with PW-005; run 1 did not. One flip in 15 negatives is
+  inside the noise, and the false positive rate in run 2 is already close to the 10% limit.
+- If the two filtered cases are accepted as misses, every threshold is met. Whether a run with refused calls
+  may PASS is a decision for the owner; the harness does not make it.
+- A PASS would not change the runtime judge. It would only justify a follow-up spec.
+
+ST-004 triage (one live run, N=9): agreement 4/9 = 44.4%, below the 6/9 = 66.7% of an "always user" answer.
+All 3 true positives were judged to be user setup steps, and 2 of 6 setup steps were judged to be agent
+instructions. The prompt was not tuned afterwards, because tuning on 9 labelled rows would be fitting to the
+test.
 
 ## What is measured
 
@@ -43,6 +62,9 @@ Corpus (counts at the time of writing):
 - Compare runs only within one model id. Models change; the report records the model id and date.
 
 ## How to run
+
+A reasoning model needs a larger reply budget and a longer timeout than the defaults:
+`HEXORCIST_LLM_MAX_TOKENS=4000 HEXORCIST_LLM_TIMEOUT_MS=120000` (the default of 80 tokens returns empty content).
 
 ```bash
 cp .env.sample .env          # then fill HEXORCIST_LLM_BASE_URL, _MODEL, _API_KEY. Never commit .env.
