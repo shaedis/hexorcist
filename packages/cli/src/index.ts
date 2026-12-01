@@ -19,7 +19,7 @@ import { scanPath, scanPathDetailed, formatResult, type OutputFormat } from "./s
 import { applyJudge } from "./judge.js";
 import { judgeRequested } from "@hexorcist/judge";
 import { wardCheck, wardInstall } from "./ward.js";
-import { benchJudge, benchTriage } from "./bench-judge.js";
+import { benchJudge, benchTriage, regate } from "./bench-judge.js";
 
 const here = dirname(fileURLToPath(import.meta.url));
 // dist/ is one level under packages/cli; corpus is at the repo root.
@@ -143,7 +143,18 @@ program
   .option("--runs <n>", "number of live runs (2 are needed for reproducibility)", "2")
   .option("--out <dir>", "where live reports are written", join(repoRoot, "docs", "judge-bench"))
   .option("--only <names>", "comma-separated case names; runs once, no gate, no report file")
-  .action(async (opts: { offline?: boolean; runs: string; out: string; only?: string }) => {
+  .option("--regate <files...>", "apply the current labels and gate to two stored reports (no model is called)")
+  .action(async (opts: { offline?: boolean; runs: string; out: string; only?: string; regate?: string[] }) => {
+    if (opts.regate) {
+      if (opts.regate.length !== 2) {
+        console.error("hexorcist: --regate needs exactly two report files.");
+        process.exit(2);
+      }
+      const r = regate(repoRoot, opts.regate[0]!, opts.regate[1]!);
+      for (const n of r.notes) console.error(n);
+      if (r.lines.length > 0) console.log(r.lines.join("\n"));
+      process.exit(r.code);
+    }
     const r = await benchJudge({
       offline: opts.offline === true,
       runs: Number(opts.runs),

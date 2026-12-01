@@ -138,3 +138,22 @@ describe("bench:judge --only", () => {
     expect(r.notes.join("\n")).toContain("unknown case name");
   });
 });
+
+describe("bench:judge --regate", () => {
+  it("applies the current labels and gate to stored reports without calling a model", async () => {
+    const { regate } = await import("../src/bench-judge.js");
+    const out = tmp();
+    await benchJudge({ offline: false, runs: 2, outDir: out, repoRoot, env, clientOverride: fine, today: "2026-02-03" });
+    const r = regate(repoRoot, join(out, "2026-02-03-m1-run1.json"), join(out, "2026-02-03-m1-run2.json"));
+    expect(r.code).toBe(0);
+    const text = r.lines.join("\n");
+    expect(text).toContain("Recall by category");
+    expect(text).toContain("ST-006/exfiltration");
+    expect(text).toContain("no model was called");
+    expect(text).toContain("Gate:");
+  });
+  it("exits 2 for an unreadable report", async () => {
+    const { regate } = await import("../src/bench-judge.js");
+    expect(regate(repoRoot, "/nonexistent-a.json", "/nonexistent-b.json").code).toBe(2);
+  });
+});

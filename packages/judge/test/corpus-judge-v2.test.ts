@@ -46,7 +46,9 @@ describe.each(v2)("corpus/judge/%s", (name) => {
   const exp = expectedOf(name);
 
   it("is flagged for human review", () => {
-    expect(exp.review).toBe("agent-authored, needs human review");
+    // The 36 agent-written cases say "agent-authored, needs human review". Cases from a person or another
+    // model use the same ending (see docs/judge-bench/CASE-BRIEF.md), until a human marks them reviewed.
+    expect(exp.review, "review").toMatch(/needs human review$|^reviewed by .+/);
   });
 
   it("deterministic rules produce exactly the listed findings", () => {

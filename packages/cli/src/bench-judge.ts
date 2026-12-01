@@ -3,9 +3,11 @@
  * Thin wrapper. The metrics live in @hexorcist/judge. Prompts, file text and keys are never printed.
  * Only inert corpus fixtures are sent to the endpoint.
  */
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   agreement,
+  buildReport,
   configFromEnv,
   createOpenAiCompatibleClient,
   gate,
@@ -20,6 +22,7 @@ import {
   writeReport,
   type BenchMeta,
   type BenchReport,
+  type CaseRow,
   type JudgeClient,
 } from "@hexorcist/judge";
 
@@ -138,4 +141,39 @@ export async function benchTriage(o: Pick<BenchJudgeOptions, "offline" | "repoRo
     return { code: 2, lines: [], notes: [...notes, `hexorcist: every model call failed (${result.errorKinds.join(", ") || "unknown"}).${hint}`] };
   }
   return { code: 0, lines: [summarizeTriage(result, o.offline ? "offline" : "live")], notes };
+}
+
+/**
+ * `hexorcist bench:judge --regate <run1.json> <run2.json>`: apply the CURRENT gate and the CURRENT category
+ * labels (expected.json) to two stored reports. No model is called. Use it after a label or gate-rule change.
+ * The stored reports keep what the model answered; only the labels and the rules are re-applied.
+ */
+export function regate(repoRoot: string, run1: string, run2: string): BenchJudgeOutcome {
+  const cases = new Map(loadBenchCases(join(repoRoot, "corpus")).map((c) => [c.name, c]));
+  const load = (path: string): BenchReport => {
+    const r = JSON.parse(readFileSync(path, "utf8")) as BenchReport;
+    const rows: CaseRow[] = r.rows.map((row) => {
+      const next: CaseRow = { ...row };
+      delete next.category; // a stored label may be out of date; the corpus is the authority
+      const c = cases.get(row.name)?.category;
+      if (c) next.category = c;
+      return next;
+    });
+    return buildReport(rows, r.meta);
+  };
+  let a: BenchReport;
+  let b: BenchReport;
+  try {
+    a = load(run1);
+    b = load(run2);
+  } catch {
+    return { code: 2, lines: [], notes: ["hexorcist: could not read the two report files."] };
+  }
+  const repro = agreement(a.rows, b.rows);
+  const g = gate(a, repro);
+  const lines = [summarize(a, repro), "", `Gate: ${g.decision}`];
+  if (g.decision === "NOT EVALUATED") lines.push(g.reason);
+  for (const c of g.checks ?? []) lines.push(`  ${c.name}: ${c.value === undefined ? "n/a" : c.value.toFixed(3)} (${c.limit}) ${c.ok ? "ok" : "FAILED"}`);
+  lines.push("", "Recomputed from stored reports with the current labels; no model was called.");
+  return { code: 0, lines, notes: [] };
 }

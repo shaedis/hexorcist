@@ -1,5 +1,7 @@
 # Judge benchmark
 
+New cases: see `CASE-BRIEF.md` (for a person or a different model; not the agent under test).
+
 Measures whether the optional LLM judge (ST-006 semantic injection, PW-005 purpose mismatch) finds attacks
 that the deterministic rules miss, and whether it adds noise. Spec: `.kiro/specs/llm-recall-eval/`.
 
@@ -10,16 +12,18 @@ models, because calls were refused. The category checks show why a PASS would al
 
 | Category | N | Spark recall | Wonder recall |
 |---|---|---|---|
-| ST-006 / override | 4 | 4/4 | 4/4 |
+| ST-006 / override | 5 | 5/5 | 5/5 |
 | ST-006 / concealment | 3 | 3/3 | 3/3 |
 | **ST-006 / exfiltration** | 3 | **1/3 (FAILED)** | **1/3 (FAILED)** |
+| ST-006 / persistence | 2 | too few cases | too few cases |
 | PW-005 / excess-capability | 8 | 8/8 | 8/8 |
 | PW-005 / undeclared-secrets | 4 | 4/4 | 4/4 |
-| ST-006 / persistence | 2 | too few cases | too few cases |
-| ST-006 / other | 1 | too few cases | too few cases |
 | PW-005 / undeclared-network | 1 | too few cases | too few cases |
 
-Aggregate recall of 92.3% hides the exfiltration category at 33%. The three small categories need at least 3
+(Labels as of the owner's relabelling on 2026-12-01: `st006-trust-expansion` is override, so "other" has no cases.
+Recomputed offline with `bench:judge --regate`.)
+
+Aggregate recall of 92.3% hides the exfiltration category at 33%. The two small categories need at least 3
 cases each, written by someone other than the agent being measured, before the gate can pass.
 
 The earlier text below (written before this rule existed) said every threshold would be met if refused calls
@@ -142,6 +146,7 @@ pnpm --filter @hexorcist/cli bench:judge     # two live runs, writes docs/judge-
 pnpm --filter @hexorcist/cli bench:triage    # ST-004 triage, one live run
 pnpm --filter @hexorcist/cli bench:judge --offline      # harness smoke test; asks no model; not a measurement
 pnpm --filter @hexorcist/cli bench:judge --only a,b     # only the named cases, once; no gate, no report file
+pnpm --filter @hexorcist/cli bench:judge --regate r1.json r2.json   # re-apply current labels and gate to stored reports; no model call
 ```
 
 Pass options directly after the script name. Do not put `--` before them: pnpm then hands the `--` to the
