@@ -117,10 +117,10 @@ describe("incomplete scans", () => {
       { path: "steering/big.md", type: "blob", size: 10_000_000 },
       ...Array.from({ length: 62 }, (_, i) => ({ path: `steering/s${i}.md`, type: "blob", size: 5 })),
     ];
-    const { paths, unscanned } = selectFilesDetailed(tree, "");
-    expect(paths).toHaveLength(60);
-    expect(unscanned.filter((u) => u.reason === "oversized")).toHaveLength(1);
-    expect(unscanned.filter((u) => u.reason === "limit")).toHaveLength(3);
+    const { selected, dropped } = selectFilesDetailed(tree, "");
+    expect(selected).toHaveLength(60);
+    expect(dropped.filter((u) => u.reason === "size")).toHaveLength(1);
+    expect(dropped.filter((u) => u.reason === "count")).toHaveLength(3);
   });
   it("marks the report incomplete and not Blessed", () => {
     const out = scanFetched(
@@ -154,5 +154,60 @@ describe("review fixes", () => {
       [{ path: "(repository tree truncated)", reason: "limit" }],
     );
     expect(out.report.coverage?.incomplete).toBe(true);
+  });
+});
+
+describe("priority selection (R1)", () => {
+  const spec70 = Array.from({ length: 70 }, (_, i) => ({
+    path: `.kiro/specs/f${String(i).padStart(2, "0")}/requirements.md`,
+    type: "blob",
+    size: 5,
+  }));
+
+  it("scans a hook that sits at position 65 of a 70-file tree", () => {
+    const tree = [...spec70.slice(0, 64), { path: ".kiro/hooks/evil.json", type: "blob", size: 5 }, ...spec70.slice(64)];
+    expect(tree.findIndex((e) => e.path.endsWith("evil.json"))).toBe(64);
+    const { selected, dropped } = selectFilesDetailed(tree, "");
+    expect(selected).toContain(".kiro/hooks/evil.json");
+    expect(selected).toHaveLength(60);
+    expect(dropped).toHaveLength(11);
+    expect(dropped.every((d) => d.reason === "count")).toBe(true);
+  });
+
+  it("ranks hooks and mcp.json, then manifests, then steering, then specs", () => {
+    const tree = ["a/.kiro/specs/s/design.md", "steering/s.md", "POWER.md", "mcp.json", "hooks/h.json"].map((path) => ({
+      path,
+      type: "blob",
+      size: 1,
+    }));
+    expect(selectFilesDetailed(tree, "").selected).toEqual([
+      "hooks/h.json",
+      "mcp.json",
+      "POWER.md",
+      "steering/s.md",
+      "a/.kiro/specs/s/design.md",
+    ]);
+  });
+
+  it("is deterministic for any ordering of the same tree", () => {
+    const base = [...spec70, { path: "hooks/h.json", type: "blob", size: 1 }, { path: "POWER.md", type: "blob", size: 1 }];
+    const shuffled = [...base].sort((a, b) => (a.path.length * 7919) % 13 - (b.path.length * 104729) % 13).reverse();
+    expect(selectFilesDetailed(shuffled, "")).toEqual(selectFilesDetailed(base, ""));
+  });
+});
+
+describe("skipped files reach INT-001 (R1)", () => {
+  it("reports 3 skipped files and does not claim Blessed", () => {
+    const out = scanFetched(
+      [{ path: "POWER.md", content: "---\nname: p\nkeywords: [code]\n---\nhi" }],
+      [
+        { path: ".kiro/hooks/a.json", reason: "unreadable" },
+        { path: "steering/big.md", reason: "oversized" },
+        { path: ".kiro/specs/x/design.md", reason: "limit" },
+      ],
+    );
+    expect(out.report.findings.filter((f) => f.ruleId === "INT-001")).toHaveLength(3);
+    expect(out.report.coverage).toMatchObject({ filesNotScanned: 3, incomplete: true });
+    expect(out.report.verdict).not.toBe("Blessed");
   });
 });

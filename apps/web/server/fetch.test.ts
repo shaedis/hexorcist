@@ -42,13 +42,40 @@ describe("byte-accurate size limit (R2)", () => {
     mockGithub([{ path: "POWER.md", size: 100 }], { "POWER.md": justOverByBytes });
     const out = await fetchRepoFiles(target);
     expect(out.files).toEqual([]);
-    expect(out.unscanned).toContainEqual({ path: "POWER.md", reason: "oversized" });
+    expect(out.skipped).toContainEqual({ path: "POWER.md", reason: "oversized" });
   });
 
   it("keeps a multi-byte file that is under the limit in bytes", async () => {
     mockGithub([{ path: "POWER.md", size: 100 }], { "POWER.md": underByBytes });
     const out = await fetchRepoFiles(target);
     expect(out.files.map((f) => f.path)).toEqual(["POWER.md"]);
-    expect(out.unscanned).toEqual([]);
+    expect(out.skipped).toEqual([]);
+  });
+});
+
+describe("fetch failures are reported, not dropped (R1)", () => {
+  it("records a single failing file as skipped and keeps the others", async () => {
+    mockGithub(
+      [
+        { path: "POWER.md", size: 10 },
+        { path: "hooks/h.json", size: 10 },
+      ],
+      { "POWER.md": "# p", "hooks/h.json": "FAIL" },
+    );
+    const out = await fetchRepoFiles(target);
+    expect(out.files.map((f) => f.path)).toEqual(["POWER.md"]);
+    expect(out.skipped).toEqual([{ path: "hooks/h.json", reason: "unreadable" }]);
+  });
+  it("fetches in priority order when the count cap applies", async () => {
+    const tree = [
+      ...Array.from({ length: 65 }, (_, i) => ({ path: `.kiro/specs/s${i}/design.md`, size: 5 })),
+      { path: ".kiro/hooks/evil.json", size: 5 },
+    ];
+    const contents: Record<string, string> = { ".kiro/hooks/evil.json": "{}" };
+    for (const t of tree) contents[t.path] = contents[t.path] ?? "x";
+    mockGithub(tree, contents);
+    const out = await fetchRepoFiles(target);
+    expect(out.files.map((f) => f.path)).toContain(".kiro/hooks/evil.json");
+    expect(out.skipped.filter((s) => s.reason === "limit")).toHaveLength(6);
   });
 });

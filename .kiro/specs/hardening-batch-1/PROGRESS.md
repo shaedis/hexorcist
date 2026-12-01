@@ -29,4 +29,12 @@ Commit trailer: the task file asks for a Claude-Session URL; this agent has none
 - Files: apps/web/server/github-url.ts, fetch.ts, seance-handler.ts, seance.test.ts
 - Tests: pnpm exec vitest run apps/web → 31 passed; pnpm typecheck → no errors
 - Notes: DEVIATION from the literal task text: a URL cannot distinguish /tree/feature/x (branch feature/x) from /tree/main/x (branch main, folder x), and the existing test requires /tree/main/powers/x to keep working. So parseGithubUrl returns {ok,target}|{ok:false,reason} and rejects an encoded-slash ref (feature%2Fx) outright; for the ambiguous form, fetchRepoFiles turns GitHub's 404 on the first segment (when a subpath was given) into the documented 400 message, with no extra API call. If a branch named 'feature' really exists, /tree/feature/x is read as ref feature + folder x, which is also what GitHub does. App.tsx needed no change: errors reach it as JSON through summon().
+- Commit: 8cbae72
+
+
+## R1 — priority selection and no silent drops — 2026-12-01 18:15
+- Status: done
+- Files: apps/web/server/github-url.ts, fetch.ts, seance-handler.ts, seance.test.ts, fetch.test.ts
+- Tests: pnpm exec vitest run apps/web → 37 passed; pnpm typecheck → no errors; pnpm lint → clean
+- Notes: Rank: hooks+mcp.json 0; POWER.md/AGENTS.md/plugin.json/SKILL.md/agent json 1; steering 2; specs 3; ties by path so tree order is irrelevant. Agent json and SKILL.md are not named in the spec; ranked with manifests. A single failing file fetch is reported as 'unreadable' and the rest still scan; a 429 or timeout still aborts the request. fetchRepoFiles now returns 'skipped' (renamed from 'unscanned'), same shape as core's unscanned so the handler feeds INT-001 unchanged.
 - Commit: PENDING

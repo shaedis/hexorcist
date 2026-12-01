@@ -55,11 +55,11 @@ The master architect reviews progress from files, not chat. So:
 - [x] Tests: `owner/repo`, `/tree/v1.2.0`, `/tree/abc123/sub/dir` still parse; `/tree/feature/x` returns the rejection; `..` subpath still rejected; non-github host still rejected.
 
 ## R1 — priority selection and no silent drops
-- [ ] Add priority rank function (hooks + mcp.json → POWER.md/AGENTS.md/plugin.json → steering → specs) and stable sort in `selectFiles`.
-- [ ] Return `{ selected, dropped }` with reasons `count` | `size`. Keep it pure.
-- [ ] `fetchRepoFiles` returns `skipped` for fetch failures and size drops.
-- [ ] Handler: map `dropped` + `skipped` into the INT-001 coverage structure; verdict/coverage reflect them.
-- [ ] Tests: 70 relevant files with hook at position 65 in tree → hook is scanned; 3 skipped files → INT-001 present in report; selection deterministic across two runs with shuffled tree input.
+- [x] Add priority rank function (hooks + mcp.json → POWER.md/AGENTS.md/plugin.json → steering → specs) and stable sort in `selectFiles`.
+- [x] Return `{ selected, dropped }` with reasons `count` | `size`. Keep it pure.
+- [x] `fetchRepoFiles` returns `skipped` for fetch failures and size drops.
+- [x] Handler: map `dropped` + `skipped` into the INT-001 coverage structure; verdict/coverage reflect them.
+- [x] Tests: 70 relevant files with hook at position 65 in tree → hook is scanned; 3 skipped files → INT-001 present in report; selection deterministic across two runs with shuffled tree input.
 
 ## R4 — rate limit and cache
 - [ ] `apps/web/server/rate-limit.ts`: token bucket, injected clock, bounded map with idle pruning. Env config with documented defaults.

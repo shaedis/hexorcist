@@ -83,37 +83,50 @@ export function isRelevantPath(path: string): boolean {
 
 export type Unscanned = { path: string; reason: "oversized" | "unreadable" | "limit" };
 
+export type Dropped = { path: string; reason: "count" | "size" };
+
+/** Lower rank = scanned first. Hooks and MCP config can run commands, so they come first. */
+export function priorityRank(path: string): number {
+  const q = "/" + path;
+  const name = path.slice(path.lastIndexOf("/") + 1);
+  if (name === "mcp.json" || name.endsWith(".kiro.hook") || (q.includes("/hooks/") && name.endsWith(".json"))) return 0;
+  if (name === "POWER.md" || name === "AGENTS.md" || name === "plugin.json") return 1;
+  if (name === "SKILL.md" || (q.includes("/.kiro/agents/") && name.endsWith(".json"))) return 1;
+  if (q.includes("/steering/") && name.endsWith(".md")) return 2;
+  return 3; // specs
+}
+
 /**
- * Filter a tree listing to relevant files under `subpath`. Relevant files that were
- * dropped (too large, or past maxFiles) are returned in `unscanned` so the report can
- * say it is incomplete instead of silently looking clean.
+ * Pick the relevant files under `subpath` to fetch, highest priority first, up to maxFiles.
+ * Everything relevant that is not selected is returned in `dropped` (too large, or over the
+ * count cap) so the caller can report it. Pure and deterministic: ties break on path, so the
+ * order of `tree` does not matter.
  */
 export function selectFilesDetailed(
   tree: { path: string; type: string; size?: number }[],
   subpath: string,
-): { paths: string[]; unscanned: Unscanned[] } {
+): { selected: string[]; dropped: Dropped[] } {
   const prefix = subpath ? subpath.replace(/\/+$/, "") + "/" : "";
   const relevant = tree
     .filter((e) => e.type === "blob")
     .filter((e) => e.path.startsWith(prefix))
     .filter((e) => isRelevantPath(e.path.slice(prefix.length)));
-  const unscanned: Unscanned[] = [];
+  const dropped: Dropped[] = [];
   const fits: string[] = [];
   for (const e of relevant) {
-    if ((e.size ?? 0) > LIMITS.maxFileBytes) {
-      unscanned.push({ path: e.path.slice(prefix.length), reason: "oversized" });
-    } else fits.push(e.path);
+    if ((e.size ?? 0) > LIMITS.maxFileBytes) dropped.push({ path: e.path.slice(prefix.length), reason: "size" });
+    else fits.push(e.path);
   }
-  for (const p of fits.slice(LIMITS.maxFiles)) {
-    unscanned.push({ path: p.slice(prefix.length), reason: "limit" });
-  }
-  return { paths: fits.slice(0, LIMITS.maxFiles), unscanned };
+  fits.sort((a, b) => priorityRank(a) - priorityRank(b) || (a < b ? -1 : a > b ? 1 : 0));
+  for (const p of fits.slice(LIMITS.maxFiles)) dropped.push({ path: p.slice(prefix.length), reason: "count" });
+  dropped.sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  return { selected: fits.slice(0, LIMITS.maxFiles), dropped };
 }
 
-/** Paths only; see selectFilesDetailed for what was dropped. */
+/** Selected paths only; see selectFilesDetailed for what was dropped. */
 export function selectFiles(
   tree: { path: string; type: string; size?: number }[],
   subpath: string,
 ): string[] {
-  return selectFilesDetailed(tree, subpath).paths;
+  return selectFilesDetailed(tree, subpath).selected;
 }

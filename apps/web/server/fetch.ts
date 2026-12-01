@@ -45,8 +45,8 @@ export interface FetchedFile {
 
 export interface FetchResult {
   files: FetchedFile[];
-  /** Relevant files that were not read (too large or past the file limit). */
-  unscanned: Unscanned[];
+  /** Relevant files that were not read: too large, past the file limit, or failed to fetch. */
+  skipped: Unscanned[];
 }
 
 /** Fetch the Kiro-relevant files of a repo. Paths are relative to the target subpath. */
@@ -71,28 +71,43 @@ export async function fetchRepoFiles(target: GithubTarget): Promise<FetchResult>
       truncated?: boolean;
       tree?: { path: string; type: string; size?: number }[];
     };
-    const { paths, unscanned } = selectFilesDetailed(tree.tree ?? [], target.subpath);
+    const { selected: paths, dropped } = selectFilesDetailed(tree.tree ?? [], target.subpath);
+    const skipped: Unscanned[] = dropped.map((d) => ({
+      path: d.path,
+      reason: d.reason === "size" ? "oversized" : "limit",
+    }));
     // GitHub cuts very large trees short. Say so instead of scanning a partial list as if complete.
-    if (tree.truncated) unscanned.push({ path: "(repository tree truncated)", reason: "limit" });
+    if (tree.truncated) skipped.push({ path: "(repository tree truncated)", reason: "limit" });
     const prefix = target.subpath ? target.subpath.replace(/\/+$/, "") + "/" : "";
 
     const files = await Promise.all(
       paths.map(async (p): Promise<FetchedFile | undefined> => {
         const encoded = p.split("/").map(encodeURIComponent).join("/");
-        const res = await gh(
-          `/repos/${owner}/${repo}/contents/${encoded}?ref=${ref}`,
-          "application/vnd.github.raw+json",
-          controller.signal,
-        );
-        const text = await res.text();
+        const rel = p.slice(prefix.length);
+        let text: string;
+        try {
+          const res = await gh(
+            `/repos/${owner}/${repo}/contents/${encoded}?ref=${ref}`,
+            "application/vnd.github.raw+json",
+            controller.signal,
+          );
+          text = await res.text();
+        } catch (e) {
+          // A rate limit or timeout ends the whole request; any other single-file failure is reported.
+          if (e instanceof SeanceError && e.status !== 429) {
+            skipped.push({ path: rel, reason: "unreadable" });
+            return undefined;
+          }
+          throw e;
+        }
         if (Buffer.byteLength(text, "utf8") > LIMITS.maxFileBytes) {
-          unscanned.push({ path: p.slice(prefix.length), reason: "oversized" });
+          skipped.push({ path: rel, reason: "oversized" });
           return undefined;
         }
         return { path: p.slice(prefix.length), content: text };
       }),
     );
-    return { files: files.filter((f): f is FetchedFile => f !== undefined), unscanned };
+    return { files: files.filter((f): f is FetchedFile => f !== undefined), skipped };
   } catch (e) {
     if (e instanceof SeanceError) throw e;
     if ((e as Error).name === "AbortError") throw new SeanceError("Fetching from GitHub timed out.", 504);

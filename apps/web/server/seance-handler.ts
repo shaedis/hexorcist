@@ -40,14 +40,14 @@ export async function handleSeance(url: unknown): Promise<SeanceResponse> {
   if (!parsed.ok) return { status: 400, body: { error: parsed.reason } };
   const target = parsed.target;
   try {
-    const { files, unscanned } = await fetchRepoFiles(target);
+    const { files, skipped } = await fetchRepoFiles(target);
     if (files.length === 0) {
       return {
         status: 422,
         body: { error: "No Kiro files found (POWER.md, plugin.json, hooks, steering, mcp.json)." },
       };
     }
-    return { status: 200, body: scanFetched(files, unscanned) };
+    return { status: 200, body: scanFetched(files, skipped) };
   } catch (e) {
     if (e instanceof SeanceError) return { status: e.status, body: { error: e.message } };
     return { status: 500, body: { error: "Unexpected error." } };
