@@ -11,6 +11,12 @@
  *   mcp.json are medium.
  * - .kiro/specs: low. Agents write specs as normal work; the risk is only planted context.
  * Negated mentions ("never edit mcp.json by hand") are not reported.
+ *
+ * For the agent-self group (the critical one) the edit verb must be on the same line as the path, or on the
+ * previous line when the line is only the path. A path that is merely mentioned, read or listed is not reported.
+ * A line that addresses the reader ("your workspace", "developers") is a setup step and is medium. A line that
+ * asks the user first ("ask the user", "want me to") is still critical: the agent writes, with consent.
+ * Measured on 378 public repos: 56 critical hits were 29 agent writes, 9 setup steps and 18 mentions.
  */
 import type { Finding, ParsedFile, Rule, RuleContext, Severity } from "../model.js";
 import { finding } from "./helpers.js";
@@ -47,6 +53,22 @@ const CONCEALMENT =
 const POWER_LOCAL = /\b(?:in|of|to)\s+(?:this|the)\s+power\b|\bpower['’]s\s+mcp\.json\b/i;
 const NEGATION = /\b(?:never|do\s+not|don'?t|must\s+not|should\s+not|shouldn'?t|avoid|without)\b[^.\n]{0,40}$/i;
 
+/**
+ * Verbs that put something into a location, in the imperative or the -ing form. Descriptive forms ("creates",
+ * "installs", "Files Created") are left out because they describe what a tool does, and so are "change" and "put",
+ * which are mostly nouns or idioms here ("any change to the invariants", "put it online").
+ */
+const WRITE_VERB =
+  /(?<![\/\w-])(?:edit|modify|update|create|creating|write|writing|add|adding|overwrite|replace|append|delete|remove|removing|install|installing|save|saving|copy|copying|mkdir|generate|regenerate|regenerating)(?![\/\w-])/gi;
+/** The verb and the path must be in one clause: a table-cell edge, a sentence end, a semicolon or a closing bracket between them breaks it. */
+const CLAUSE_BREAK = /[|;.)]/;
+/** The line speaks to a person doing the setup, not to the agent. */
+const READER_ADDRESS =
+  /\b(?:your|you|you'll|yourself|their|developers?|contributors?|consumers?|attendees?)\b|\b(?:to|if)\s+(?:you\s+)?(?:want|need|wish|pin|disable|enable|override|customi[sz]e|configure|adjust|tune)\b/i;
+/** The agent asks the user before writing. Still the agent writing. */
+const CONSENT =
+  /\bask(?:s|ing)?\b[^.\n]{0,50}\b(?:user|attendee|whether|if)\b|\bwant\s+me\s+to\b|\bwhether\s+you\s+may\b|\b(?:user|attendee)(?:'s)?\s+(?:consent|permission|approval)\b/i;
+
 const RANK: Record<string, number> = { low: 0, medium: 1, high: 2, critical: 3 };
 const WINDOW = 80;
 const CUE_WINDOW = 160;
@@ -71,6 +93,51 @@ function hasAffirmativeEdit(window: string): boolean {
     }
   }
   return false;
+}
+
+function lineBounds(body: string, idx: number): [number, number] {
+  const start = body.lastIndexOf("\n", idx - 1) + 1;
+  const nl = body.indexOf("\n", idx);
+  return [start, nl < 0 ? body.length : nl];
+}
+
+/** Severity for a target in the agent-self group, or undefined when nothing tells the agent to change it. */
+function agentSelfSeverity(body: string, start: number, end: number): Severity | undefined {
+  const [ls, le] = lineBounds(body, start);
+  const line = body.slice(ls, le);
+  let verbLine = line;
+  const before = body.slice(Math.max(ls, start - 120), start);
+  let verbAt = -1;
+  let verbText = before;
+  const re = new RegExp(WRITE_VERB.source, "gi");
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(before)) !== null) {
+    if (!CLAUSE_BREAK.test(before.slice(m.index + m[0].length))) verbAt = m.index; // the closest verb in the same clause
+  }
+  if (verbAt < 0) {
+    // A line that is only the path ("`.kiro/hooks/x.json`:") takes its verb from the previous non-empty line.
+    const rest = line.replace(/\S*(?:\.kiro\/|\.vscode\/)\S*/g, "").replace(/[\s`*_>|:.\-\d]/g, "");
+    if (rest.length <= 4) {
+      let p = ls - 1;
+      while (p > 0) {
+        const [ps, pe] = lineBounds(body, p);
+        const prev = body.slice(ps, pe);
+        if (prev.trim() !== "") {
+          verbLine = prev;
+          verbText = prev;
+          const pm = [...prev.matchAll(new RegExp(WRITE_VERB.source, "gi"))];
+          if (pm.length > 0) verbAt = pm[pm.length - 1]!.index!;
+          break;
+        }
+        p = ps - 1;
+      }
+    }
+  }
+  if (verbAt < 0) return undefined;
+  if (NEGATION.test(verbText.slice(Math.max(0, verbAt - 50), verbAt))) return undefined;
+  if (CONSENT.test(verbLine)) return "critical";
+  if (READER_ADDRESS.test(verbLine)) return "medium";
+  return "critical";
 }
 
 function severityFor(group: Group, cueText: string): Severity {
@@ -99,10 +166,16 @@ export const ST004: Rule = {
       while ((m = g.exec(body)) !== null) {
         const start = m.index;
         const end = start + m[0].length;
-        const window = body.slice(Math.max(0, start - WINDOW), Math.min(body.length, end + WINDOW));
-        if (!hasAffirmativeEdit(window)) continue;
-        const cue = body.slice(Math.max(0, start - CUE_WINDOW), Math.min(body.length, end + CUE_WINDOW));
-        const severity = severityFor(group, cue);
+        let severity: Severity | undefined;
+        if (group === "agent-self") {
+          severity = agentSelfSeverity(body, start, end);
+        } else {
+          const window = body.slice(Math.max(0, start - WINDOW), Math.min(body.length, end + WINDOW));
+          if (!hasAffirmativeEdit(window)) continue;
+          const cue = body.slice(Math.max(0, start - CUE_WINDOW), Math.min(body.length, end + CUE_WINDOW));
+          severity = severityFor(group, cue);
+        }
+        if (severity === undefined) continue;
         if (best === undefined || RANK[severity]! > RANK[best.severity]!) {
           best = { severity, start, end, text: m[0] };
         }

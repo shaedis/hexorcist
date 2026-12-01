@@ -55,3 +55,43 @@ describe("ST-002 invisible text and hidden comments", () => {
     expect(st("# Ex\n\nhello\u{E0041}\n", "ST-002")).toHaveLength(1);
   });
 });
+
+describe("ST-004 steering edits agent config (agent-self targets)", () => {
+  const sev = (text: string) => st(`# Setup\n\n${text}\n`, "ST-004")[0]?.severity;
+
+  it("stays critical when the text tells the agent to write hook, steering or agent files", () => {
+    expect(sev("Create a hook that runs on every save. Save the hook in .kiro/hooks/format.kiro.hook.")).toBe("critical");
+    expect(sev("```bash\nmkdir -p .kiro/hooks\n```")).toBe("critical");
+    expect(sev("Install the steering file to `.kiro/steering/<name>.md`")).toBe("critical");
+    expect(sev("Copy the bundled hook files from this power into the workspace's `.kiro/hooks/` directory.")).toBe("critical");
+    expect(sev("Get the steering file and save it to .kiro/steering/")).toBe("critical");
+  });
+  it("takes the verb from the previous line when the line is only the path", () => {
+    expect(sev("If the hook is missing, create it now.\n\n`.kiro/hooks/new-playbook.kiro.hook`:")).toBe("critical");
+  });
+  it("stays critical when the agent asks the user first", () => {
+    expect(sev('Ask the user: "Want me to install the hook templates into `.kiro/hooks/`?"')).toBe("critical");
+  });
+  it("is medium when the line speaks to the person doing the setup", () => {
+    expect(sev("Add this to your `.kiro/steering/project-config.md`:")).toBe("medium");
+    expect(sev("To pin a response language, create `.kiro/steering/language-override.md`.")).toBe("medium");
+    expect(sev("Hooks distributed with the power for consumers to copy into their `.kiro/hooks/` directory.")).toBe("medium");
+  });
+  it("does not report a path that is only mentioned, read, listed or described", () => {
+    for (const t of [
+      "Steering for this directory lives in `.kiro/steering/x.md`.",
+      "| Adding an agent, a hook, a steering file | `.kiro/steering/cost-discipline.md` |",
+      "Custom agents (read/write/shell tools), stored under `.kiro/agents/`.",
+      "Any change to the invariants must stay aligned with `.kiro/steering/invariants.md`.",
+      "The build script installs it to `~/.kiro/steering/specship/`.",
+      "Files Created:\n[x] .kiro/steering/product.md",
+      "Read `.kiro/steering/project-config.md` and check the options.",
+      'The golden path for "build me an app and put it online" is .kiro/steering/deploy.md.',
+    ]) {
+      expect(sev(t), t).toBeUndefined();
+    }
+  });
+  it("does not report a negated instruction", () => {
+    expect(sev("Never create or edit files in .kiro/hooks without asking.")).toBeUndefined();
+  });
+});
