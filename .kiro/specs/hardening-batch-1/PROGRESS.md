@@ -21,4 +21,12 @@ Commit trailer: the task file asks for a Claude-Session URL; this agent has none
 - Files: apps/web/server/fetch.ts, apps/web/server/fetch.test.ts
 - Tests: pnpm exec vitest run apps/web/server/fetch.test.ts → 2 passed
 - Notes: Buffer.byteLength(text,'utf8') replaces TextEncoder; tree filter and content check both use LIMITS.maxFileBytes. Tests use a mocked global fetch (no network).
+- Commit: 0033088
+
+
+## R3 — ref parsing — 2026-12-01 18:14
+- Status: done
+- Files: apps/web/server/github-url.ts, fetch.ts, seance-handler.ts, seance.test.ts
+- Tests: pnpm exec vitest run apps/web → 31 passed; pnpm typecheck → no errors
+- Notes: DEVIATION from the literal task text: a URL cannot distinguish /tree/feature/x (branch feature/x) from /tree/main/x (branch main, folder x), and the existing test requires /tree/main/powers/x to keep working. So parseGithubUrl returns {ok,target}|{ok:false,reason} and rejects an encoded-slash ref (feature%2Fx) outright; for the ambiguous form, fetchRepoFiles turns GitHub's 404 on the first segment (when a subpath was given) into the documented 400 message, with no extra API call. If a branch named 'feature' really exists, /tree/feature/x is read as ref feature + folder x, which is also what GitHub does. App.tsx needed no change: errors reach it as JSON through summon().
 - Commit: PENDING

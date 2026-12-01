@@ -50,9 +50,9 @@ The master architect reviews progress from files, not chat. So:
 - [x] Test: multi-byte file just over limit by bytes but under by chars is skipped; file under limit by bytes is kept.
 
 ## R3 — ref parsing
-- [ ] Change `parseGithubUrl` to return `{ ok, target } | { ok: false, reason }`; reject refs with `/`, message per requirements.
-- [ ] Update callers (`seance-handler.ts`, `App.tsx` error path) and existing tests.
-- [ ] Tests: `owner/repo`, `/tree/v1.2.0`, `/tree/abc123/sub/dir` still parse; `/tree/feature/x` returns the rejection; `..` subpath still rejected; non-github host still rejected.
+- [x] Change `parseGithubUrl` to return `{ ok, target } | { ok: false, reason }`; reject refs with `/`, message per requirements.
+- [x] Update callers (`seance-handler.ts`, `App.tsx` error path) and existing tests.
+- [x] Tests: `owner/repo`, `/tree/v1.2.0`, `/tree/abc123/sub/dir` still parse; `/tree/feature/x` returns the rejection; `..` subpath still rejected; non-github host still rejected.
 
 ## R1 — priority selection and no silent drops
 - [ ] Add priority rank function (hooks + mcp.json → POWER.md/AGENTS.md/plugin.json → steering → specs) and stable sort in `selectFiles`.

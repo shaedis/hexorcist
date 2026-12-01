@@ -1,30 +1,45 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { RateLimiter } from "./rate-limit.js";
-import { isRelevantPath, parseGithubUrl, selectFiles, selectFilesDetailed } from "./github-url.js";
+import { isRelevantPath, parseGithubUrl, SLASH_REF_MESSAGE, selectFiles, selectFilesDetailed } from "./github-url.js";
 import { handleSeance, scanFetched } from "./seance-handler.js";
+
+const ok = (u: string) => {
+  const r = parseGithubUrl(u);
+  return r.ok ? r.target : undefined;
+};
 
 describe("parseGithubUrl", () => {
   it("parses a repo URL", () => {
-    expect(parseGithubUrl("https://github.com/acme/power")).toEqual({
-      owner: "acme",
-      repo: "power",
-      subpath: "",
-    });
+    expect(ok("https://github.com/acme/power")).toEqual({ owner: "acme", repo: "power", subpath: "" });
   });
   it("parses tree URLs with ref and subpath, and strips .git", () => {
-    expect(parseGithubUrl("https://github.com/acme/power.git")?.repo).toBe("power");
-    expect(parseGithubUrl("https://github.com/acme/power/tree/main/powers/x")).toEqual({
+    expect(ok("https://github.com/acme/power.git")?.repo).toBe("power");
+    expect(ok("https://github.com/acme/power/tree/main/powers/x")).toEqual({
       owner: "acme",
       repo: "power",
       ref: "main",
       subpath: "powers/x",
     });
   });
+  it("keeps tags, SHAs and the default branch working", () => {
+    expect(ok("https://github.com/o/r/tree/v1.2.0")).toMatchObject({ ref: "v1.2.0", subpath: "" });
+    expect(ok("https://github.com/o/r/tree/abc123/sub/dir")).toMatchObject({ ref: "abc123", subpath: "sub/dir" });
+  });
+  it("rejects a ref with an encoded slash with the documented message", () => {
+    expect(parseGithubUrl("https://github.com/o/r/tree/feature%2Fx")).toEqual({
+      ok: false,
+      reason: SLASH_REF_MESSAGE,
+    });
+  });
   it("rejects non-GitHub hosts, http, traversal and junk", () => {
-    expect(parseGithubUrl("https://evil.example/acme/power")).toBeUndefined();
-    expect(parseGithubUrl("http://github.com/acme/power")).toBeUndefined();
-    expect(parseGithubUrl("https://github.com/acme")).toBeUndefined();
-    expect(parseGithubUrl("not a url")).toBeUndefined();
+    for (const u of [
+      "https://evil.example/acme/power",
+      "http://github.com/acme/power",
+      "https://github.com/acme",
+      "not a url",
+    ]) {
+      expect(parseGithubUrl(u).ok).toBe(false);
+    }
   });
   it("never yields a subpath containing '..' (URL normalization collapses it)", () => {
     for (const u of [
@@ -32,9 +47,24 @@ describe("parseGithubUrl", () => {
       "https://github.com/acme/power/tree/main/%2e%2e/x",
       "https://github.com/acme/power/tree/main/a/../../b",
     ]) {
-      const t = parseGithubUrl(u);
-      expect(t?.subpath.split("/") ?? []).not.toContain("..");
+      expect(ok(u)?.subpath.split("/") ?? []).not.toContain("..");
     }
+  });
+});
+
+describe("ref with a slash (R3)", () => {
+  it("returns the documented error when GitHub does not know the first segment as a ref", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("nf", { status: 404 })));
+    const out = await handleSeance("https://github.com/o/r/tree/feature/x");
+    vi.unstubAllGlobals();
+    expect(out.status).toBe(400);
+    expect(out.body).toEqual({ error: SLASH_REF_MESSAGE });
+  });
+  it("still reports a plain 404 when no subpath was given", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("nf", { status: 404 })));
+    const out = await handleSeance("https://github.com/o/r/tree/nobranch");
+    vi.unstubAllGlobals();
+    expect(out.status).toBe(404);
   });
 });
 

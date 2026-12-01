@@ -14,26 +14,47 @@ export interface GithubTarget {
 
 const NAME_RE = /^[A-Za-z0-9_.-]{1,100}$/;
 
-/** Parse https://github.com/owner/repo[/tree/ref/sub/path]. Returns undefined if invalid. */
-export function parseGithubUrl(input: string): GithubTarget | undefined {
+export const SLASH_REF_MESSAGE =
+  "Branch names with '/' are not supported. Use a tag, a commit SHA, or the default branch.";
+
+export type ParseResult = { ok: true; target: GithubTarget } | { ok: false; reason: string };
+
+const BAD_URL = "Use a public GitHub URL like https://github.com/owner/repo";
+
+/**
+ * Parse https://github.com/owner/repo[/tree/ref[/sub/path]].
+ *
+ * A URL cannot tell `/tree/feature/x` (branch "feature/x") from `/tree/main/x` (branch "main",
+ * folder "x"), so only the first segment is ever used as the ref. A ref written with an encoded
+ * slash is rejected here. The ambiguous case is caught when GitHub says the ref does not exist
+ * (see fetchRepoFiles), without any extra API call.
+ */
+export function parseGithubUrl(input: string): ParseResult {
   let url: URL;
   try {
     url = new URL(input.trim());
   } catch {
-    return undefined;
+    return { ok: false, reason: BAD_URL };
   }
-  if (url.protocol !== "https:" || url.hostname !== "github.com") return undefined;
+  if (url.protocol !== "https:" || url.hostname !== "github.com") return { ok: false, reason: BAD_URL };
   const parts = url.pathname.split("/").filter(Boolean);
   const owner = parts[0];
   const repoRaw = parts[1];
-  if (!owner || !repoRaw) return undefined;
+  if (!owner || !repoRaw) return { ok: false, reason: BAD_URL };
   const repo = repoRaw.replace(/\.git$/, "");
-  if (!NAME_RE.test(owner) || !NAME_RE.test(repo)) return undefined;
-  if (parts.length === 2) return { owner, repo, subpath: "" };
-  if (parts[2] !== "tree" || !parts[3]) return undefined;
+  if (!NAME_RE.test(owner) || !NAME_RE.test(repo)) return { ok: false, reason: BAD_URL };
+  if (parts.length === 2) return { ok: true, target: { owner, repo, subpath: "" } };
+  if (parts[2] !== "tree" || !parts[3]) return { ok: false, reason: BAD_URL };
+  let ref: string;
+  try {
+    ref = decodeURIComponent(parts[3]);
+  } catch {
+    return { ok: false, reason: BAD_URL };
+  }
+  if (ref.includes("/")) return { ok: false, reason: SLASH_REF_MESSAGE };
   const subpath = parts.slice(4).join("/");
-  if (subpath.split("/").some((s) => s === "..")) return undefined;
-  return { owner, repo, ref: parts[3], subpath };
+  if (subpath.split("/").some((s) => s === "..")) return { ok: false, reason: BAD_URL };
+  return { ok: true, target: { owner, repo, ref, subpath } };
 }
 
 /** Limits that bound how much we fetch from GitHub. */

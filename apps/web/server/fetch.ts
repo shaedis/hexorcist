@@ -3,7 +3,7 @@
  * repo the user submitted. Never follows URLs found inside scanned content.
  * Bounded by LIMITS (file count, file size, total time).
  */
-import { LIMITS, selectFilesDetailed, type GithubTarget, type Unscanned } from "./github-url.js";
+import { LIMITS, SLASH_REF_MESSAGE, selectFilesDetailed, type GithubTarget, type Unscanned } from "./github-url.js";
 
 const API = "https://api.github.com";
 
@@ -60,7 +60,13 @@ export async function fetchRepoFiles(target: GithubTarget): Promise<FetchResult>
       `/repos/${owner}/${repo}/git/trees/${ref}?recursive=1`,
       "application/vnd.github+json",
       controller.signal,
-    );
+    ).catch((e: unknown) => {
+      // A missing ref plus a subpath is most likely a branch name containing "/".
+      if (e instanceof SeanceError && e.status === 404 && target.ref && target.subpath) {
+        throw new SeanceError(SLASH_REF_MESSAGE, 400);
+      }
+      throw e;
+    });
     const tree = (await treeRes.json()) as {
       truncated?: boolean;
       tree?: { path: string; type: string; size?: number }[];

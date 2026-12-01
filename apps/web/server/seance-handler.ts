@@ -36,13 +36,9 @@ export async function handleSeance(url: unknown): Promise<SeanceResponse> {
   if (typeof url !== "string" || url.length > 300) {
     return { status: 400, body: { error: "Provide a GitHub URL." } };
   }
-  const target = parseGithubUrl(url);
-  if (!target) {
-    return {
-      status: 400,
-      body: { error: "Use a public GitHub URL like https://github.com/owner/repo" },
-    };
-  }
+  const parsed = parseGithubUrl(url);
+  if (!parsed.ok) return { status: 400, body: { error: parsed.reason } };
+  const target = parsed.target;
   try {
     const { files, unscanned } = await fetchRepoFiles(target);
     if (files.length === 0) {
