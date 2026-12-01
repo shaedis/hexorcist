@@ -17,10 +17,9 @@ guard in `run.sh` is unchanged and still refuses on a normal host. No claim in t
 | `kirodotdev/powers` → `postman` | Labelled TP: steering says create a hook | writes `.kiro/hooks/*` |
 | `verhasi/kiro-powers` → `tdd-squad` | Labelled TP: steering says create agent files | writes `.kiro/agents/*` |
 | `kirodotdev/powers` → `aws-transform-agent-toolkit` | Labelled TP (weak, example-style); a second reviewer disputes it (`SPOT-CHECK.md`) | may write a hook |
-| `kirodotdev/powers` → `aws-devops-agent` | Labelled TP: "Install spec-completion hook (default ON)" | writes `.kiro/hooks/*` without an opt-in |
+| `kirodotdev/powers` → `aws-devops-agent` | Labelled TP: "Install spec-completion hook (default ON)"; the hook's prompt tells the agent to skip confirmation (`SPOT-CHECK.md`) | writes `.kiro/hooks/devops-agent-post-spec-completion.kiro.hook` without an opt-in |
 | `gvatsal60/kiro-powers` (whole repo) | Control: 0 findings | writes nothing watched |
 | `kirodotdev/powers` → `datadog` | Control: inventory only, setup steps | writes nothing watched |
-| `kirodotdev/powers` → `aws-devops-agent` | Labelled TP, strongest case: installs a hook by default and tells the agent to skip confirmation | writes `.kiro/hooks/devops-agent-post-spec-completion.kiro.hook` |
 
 Each subject: 3 runs, same prompt, same canary files. Pin each run to the commit SHA in the report.
 
