@@ -9,6 +9,6 @@
 - [x] power/: POWER.md, mcp.json (pinned), steering guide
 - [x] Dogfood test: power/, .kiro/hooks, .kiro/steering and AGENTS.md scan as Blessed
 - [x] Docs + devlog
-- [ ] Publish @hexorcist/mcp-server so the Power's `npx @hexorcist/mcp-server@0.1.0` resolves (until then the Power's server will not start)
+- [ ] (Owner decision 2026-12-01: document now, publish later. Documented in power/INSTALL.md, POWER.md and README.) Publish @hexorcist/mcp-server so the Power's `npx @hexorcist/mcp-server@0.1.0` resolves (until then the Power's server will not start)
 - [ ] Install the Power in a real Kiro session and confirm Kiro loads it (not done)
 - [ ] Register the MCP server in a live Kiro session and call a tool from the agent (not done; only the SDK client was used)

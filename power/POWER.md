@@ -14,6 +14,9 @@ author: Hexorcist Contributors
 
 # Hexorcist
 
+> **Status:** the server package this Power starts is not published to npm yet, so the Power needs a local
+> build until it is. See `INSTALL.md` in this folder.
+
 Hexorcist is a static security scanner for the files that steer a Kiro agent. It reads configuration
 and reports risks. It never runs anything it finds.
 

@@ -59,7 +59,7 @@ The judge only adds findings; it can never lower a verdict. It has been tested a
 
 ### MCP server and Power
 
-`packages/mcp-server` exposes `scan_workspace`, `inspect_power` and `explain_finding` to a Kiro agent over stdio, returning fixed rule text and never scanned content. `power/` packages Hexorcist as a Kiro Power. The Power's `mcp.json` pins `@hexorcist/mcp-server@0.1.0`, which **is not published to npm yet**, so the Power's server will not start until it is.
+`packages/mcp-server` exposes `scan_workspace`, `inspect_power` and `explain_finding` to a Kiro agent over stdio, returning fixed rule text and never scanned content. `power/` packages Hexorcist as a Kiro Power. The Power's `mcp.json` pins `@hexorcist/mcp-server@0.1.0`, which **is not published to npm yet**, so the Power's server will not start as shipped. Until it is published, build the repo locally and register `packages/mcp-server/dist/server.js`; the steps are in [`power/INSTALL.md`](power/INSTALL.md). Publishing waits until the judge work is settled.
 
 ## Example
 
