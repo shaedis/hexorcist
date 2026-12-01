@@ -142,13 +142,15 @@ program
   .option("--offline", "run the harness with a stand-in client that asks no model; the numbers are not a measurement")
   .option("--runs <n>", "number of live runs (2 are needed for reproducibility)", "2")
   .option("--out <dir>", "where live reports are written", join(repoRoot, "docs", "judge-bench"))
-  .action(async (opts: { offline?: boolean; runs: string; out: string }) => {
+  .option("--only <names>", "comma-separated case names; runs once, no gate, no report file")
+  .action(async (opts: { offline?: boolean; runs: string; out: string; only?: string }) => {
     const r = await benchJudge({
       offline: opts.offline === true,
       runs: Number(opts.runs),
       outDir: opts.out,
       repoRoot,
       env: process.env,
+      ...(opts.only ? { only: opts.only.split(",").map((x) => x.trim()).filter(Boolean) } : {}),
     });
     for (const n of r.notes) console.error(n);
     if (r.lines.length > 0) console.log(r.lines.join("\n"));

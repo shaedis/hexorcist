@@ -69,8 +69,11 @@ export async function runBenchFromCorpus(
   client: JudgeClient,
   meta: BenchMeta,
   options: JudgeOptions = {},
+  /** Case names to run. Undefined runs every case. A subset is for investigating, not for the gate. */
+  only?: readonly string[],
 ): Promise<BenchReport> {
-  const cases = loadBenchCases(corpusRoot);
+  const all = loadBenchCases(corpusRoot);
+  const cases = only ? all.filter((c) => only.includes(c.name)) : all;
   return cases.length === 0 ? buildReport([], meta, options) : runBench(cases, client, meta, options);
 }
 

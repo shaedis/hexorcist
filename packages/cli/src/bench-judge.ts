@@ -10,6 +10,7 @@ import {
   createOpenAiCompatibleClient,
   gate,
   hostOf,
+  loadBenchCases,
   loadTriageRows,
   metaFromConfig,
   runBenchFromCorpus,
@@ -32,6 +33,8 @@ export interface BenchJudgeOptions {
   /** Tests inject a client; the CLI never does. */
   clientOverride?: JudgeClient;
   today?: string;
+  /** Run only these case names, once, with no gate and no report file. For investigating hard cases. */
+  only?: string[];
 }
 
 export interface BenchJudgeOutcome {
@@ -68,6 +71,15 @@ export async function benchJudge(o: BenchJudgeOptions): Promise<BenchJudgeOutcom
     notes.push(`Judge benchmark: sending inert corpus fixtures to ${hostOf(cfg.config)} (model ${cfg.config.model}).`);
     client = o.clientOverride ?? createOpenAiCompatibleClient(cfg.config);
     meta = metaFromConfig(cfg.config, date, "live");
+  }
+
+  if (o.only && o.only.length > 0) {
+    const known = new Set(loadBenchCases(corpusRoot).map((c) => c.name));
+    const unknown = o.only.filter((n) => !known.has(n));
+    if (unknown.length > 0) return { code: 2, lines, notes: [`hexorcist: unknown case name(s): ${unknown.join(", ")}`] };
+    const sub = await runBenchFromCorpus(corpusRoot, client, meta, {}, o.only);
+    lines.push(summarize(sub), "", `Subset of ${o.only.length} case(s): no gate and no report file. Use the full run for the gate.`);
+    return { code: 0, lines, notes };
   }
 
   const runs: BenchReport[] = [];

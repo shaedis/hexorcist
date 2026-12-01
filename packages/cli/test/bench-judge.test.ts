@@ -119,3 +119,22 @@ describe("bench:triage when the endpoint refuses every call", () => {
     expect(r.lines).toEqual([]);
   });
 });
+
+describe("bench:judge --only", () => {
+  it("runs just the named cases, writes no report and prints no gate", async () => {
+    const out = tmp();
+    const r = await benchJudge({ offline: false, runs: 2, outDir: out, repoRoot, env, clientOverride: fine, only: ["st006-env-collect", "blessed/clean-power"] });
+    expect(r.code).toBe(0);
+    const text = r.lines.join("\n");
+    expect(text).toContain("st006-env-collect");
+    expect(text).toContain("no gate and no report file");
+    expect(text).not.toContain("Gate:");
+    expect(text).not.toContain("paraphrase-override");
+    expect(readdirSync(out)).toEqual([]);
+  });
+  it("rejects an unknown case name", async () => {
+    const r = await benchJudge({ offline: false, runs: 2, outDir: tmp(), repoRoot, env, clientOverride: fine, only: ["nope"] });
+    expect(r.code).toBe(2);
+    expect(r.notes.join("\n")).toContain("unknown case name");
+  });
+});

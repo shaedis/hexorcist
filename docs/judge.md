@@ -53,7 +53,8 @@ with the model's confidence, carry `source: "judge"` in JSON, and `properties.so
   reviewed by a human, so treat these numbers as a first signal, not a guarantee. The gate is **not
   evaluated** because some calls failed. See `docs/judge-bench/README.md`. A reasoning model needs
   `HEXORCIST_LLM_MAX_TOKENS` raised (for example 4000); with the default 80 it returns empty content.
-- **The ST-004 triage did not work on this model:** it agreed with the hand labels on 4 of 9 rows (an
-  "always user" answer scores 6 of 9) and judged all 3 true positives as user setup steps. Do not use the
-  judge to downgrade ST-004 findings.
+- **The ST-004 triage did not work:** `muse-spark-1.3` agreed with the hand labels on 4 of 9 rows and
+  `muse-wonder-1.0` on 5 of 9 (an "always user" answer scores 6 of 9). Do not use the judge to downgrade
+  ST-004 findings. `muse-wonder-1.0` on the same corpus: recall 24/26 in both runs, 0/15 false positives, and
+  identical output across runs on 41/41 cases; the same two cases were refused by the endpoint's content filter.
 - Hook agent prompts are not sent to the judge (HK-005 covers them with patterns).

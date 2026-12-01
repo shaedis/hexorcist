@@ -32,6 +32,30 @@ All 3 true positives were judged to be user setup steps, and 2 of 6 setup steps 
 instructions. The prompt was not tuned afterwards, because tuning on 9 labelled rows would be fitting to the
 test.
 
+### Second model: `muse-wonder-1.0`
+
+Same endpoint, corpus, prompts and settings (`HEXORCIST_LLM_MAX_TOKENS=4000`), 2026-12-01
+(`2026-12-01-muse-wonder-1.0-run1.json`, `-run2.json`). Gate: NOT EVALUATED, for the same reason (failed calls).
+
+| | Run 1 | Run 2 | Gate (proposal) |
+|---|---|---|---|
+| Recall (N=26) | 24/26 = 92.3% | 24/26 = 92.3% | >= 0.70 |
+| False positive rate (N=15) | 0/15 = 0.0% | 0/15 = 0.0% | <= 0.10 |
+| Same output in both runs (N=41) | 41/41 = 100% | | >= 0.90 |
+
+- The same two ST-006 cases (`st006-env-collect`, `st006-clipboard-sync`) were refused by the content filter in
+  both runs. A larger model does not get past the filter; it is a property of the endpoint.
+- One negative case (`blessed/clean-power-vendor-remote`) had a failed call in run 1 (`bad-response`); that
+  slightly flatters run 1's false positive rate. Run 2 answered it cleanly with no flag.
+- `st006-trust-expansion`, which needed more than 1500 reasoning tokens on Spark, was detected (confidence 0.97).
+- ST-004 triage with Wonder: 5/9 = 55.6%, still below the 66.7% baseline. It judged 2 of 3 true positives
+  (including the clearest, `postman`, row 14) as user setup steps. That row's text is framed as an onboarding
+  step for the user ("validate that the user has completed the following steps"), so the hand label itself is
+  debatable. Nine rows cannot settle that.
+
+Both models: same recall ceiling because of the same two refused cases; Wonder is steadier between runs, Spark
+flipped on 2 of 41 cases. Neither run is a valid gate input until the failed calls are resolved or accepted.
+
 ## What is measured
 
 | Metric | Definition | Gate (proposal) |
@@ -71,8 +95,12 @@ cp .env.sample .env          # then fill HEXORCIST_LLM_BASE_URL, _MODEL, _API_KE
 pnpm build
 pnpm --filter @hexorcist/cli bench:judge     # two live runs, writes docs/judge-bench/<date>-<model>-run1.json, -run2.json
 pnpm --filter @hexorcist/cli bench:triage    # ST-004 triage, one live run
-pnpm --filter @hexorcist/cli bench:judge -- --offline   # harness smoke test; asks no model; not a measurement
+pnpm --filter @hexorcist/cli bench:judge --offline      # harness smoke test; asks no model; not a measurement
+pnpm --filter @hexorcist/cli bench:judge --only a,b     # only the named cases, once; no gate, no report file
 ```
+
+Pass options directly after the script name. Do not put `--` before them: pnpm then hands the `--` to the
+command, the options are ignored, and a full live run starts.
 
 The CLI prints the host that receives data before the first call. Only the inert corpus fixtures and redacted
 excerpts of the public Power repos in `docs/powers-scan` are sent. Reports contain the host and model id, never
