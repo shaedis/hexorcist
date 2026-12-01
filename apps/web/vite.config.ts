@@ -19,7 +19,12 @@ function seanceApi(): Plugin {
         return;
       }
       // Per-client limit. In Lambda, use API Gateway throttling instead.
-      const client = req.socket.remoteAddress ?? "unknown";
+      // Behind a local reverse proxy every request comes from loopback; trust the proxy's
+      // X-Forwarded-For only then (the proxy must overwrite it, not append).
+      const peer = req.socket.remoteAddress ?? "unknown";
+      const forwarded = req.headers["x-forwarded-for"];
+      const isLoopback = peer === "127.0.0.1" || peer === "::1" || peer === "::ffff:127.0.0.1";
+      const client = isLoopback && typeof forwarded === "string" ? forwarded.split(",")[0]!.trim().slice(0, 64) : peer;
       if (!limiter.allow(client)) {
         res.statusCode = 429;
         res.setHeader("Content-Type", "application/json");
