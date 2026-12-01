@@ -1,186 +1,177 @@
 # Hexorcist
 
-**Finds what can possess a Kiro agent.** Static security scanner for Kiro workspaces detecting malicious hooks, poisoned steering, booby-trapped Powers, and prompt injection.
+**Finds what can possess a Kiro agent.** A static security scanner for Kiro workspaces: malicious hooks, poisoned steering files, booby-trapped Powers and prompt injection in the files that steer an agent.
 
-## Three Rituals
+> **Status: hackathon prototype.** The scanner reads text and reports patterns. A `Blessed` verdict means the rules found nothing. It is not proof of safety. See [Known limitations](#known-limitations).
 
-### Exorcism
-Scan `.kiro/` config (hooks, steering, specs, MCP) + `AGENTS.md` + Powers for 11 security rules:
-- **HK-001..006:** Hook exploitation (network egress, obfuscation, secrets, autofire, injection, legacy format)
-- **ST-001..005:** Steering manipulation (override phrases, invisible Unicode, dynamic URLs, config edits, file refs)
-- **PW-001..003:** Power risks (broad keywords, bundled hooks, unpinned MCP)
-- **SP-001, CF-001:** Spec secrets, in-repo MCP scripts
+## Three rituals
 
-### Séance
-Paste a public GitHub URL → fetch → scan → web report. Visual "Possession Report" showing findings grouped by surface (hooks, steering, power, etc.).
+### Exorcism (scan)
+Scans `.kiro/` config (hooks, steering, specs, MCP), `AGENTS.md` and Powers with 19 registered rules:
 
-### Ward
-Hook guard: blocks writes to protected config (`.kiro/hooks`, `.kiro/steering`, `AGENTS.md`) at runtime with exit code 2.
+- **HK-001..006:** hooks (network egress, obfuscated exec, secret access, auto-firing, injection in agent prompts, legacy or invalid format)
+- **ST-001..005:** steering (override or concealment phrases, invisible Unicode, dynamic-URL exfiltration, config-edit instructions, sensitive file references)
+- **ST-006, PW-005:** optional LLM judge (see below)
+- **PW-001, PW-002, PW-003:** Powers (broad keywords, bundled command hooks, unpinned MCP / hardcoded secrets / remote servers)
+- **SP-001, CF-001:** secrets in specs, workspace MCP running a repo script or an inline download-and-run command
+- **INT-001:** a Kiro file could not be scanned (too large, unreadable, file limit), so the verdict never claims coverage it lacks
 
-## Quick Start
+### Séance (web)
+Paste a public GitHub URL, the server fetches the repo's Kiro files, scans them and shows a report. The report can also be shown as a "haunted house" (one room per kind of file), with a plain "boring mode".
+
+### Ward (runtime guard)
+`PreToolUse` hooks that block the agent from writing to its own configuration (`.kiro/hooks`, `.kiro/steering`, `.kiro/settings`, `AGENTS.md` ...) by exiting with code 2. Details and limits: [`docs/ward.md`](docs/ward.md).
+
+## Quick start
+
+Requires Node 22+ and pnpm.
 
 ```bash
-# Install
-git clone https://github.com/shaedis/-hexorcist
+git clone https://github.com/shaedis/-hexorcist.git hexorcist
 cd hexorcist
 pnpm install
+pnpm build            # the CLI and the tests run the built packages
 
-# Build
-pnpm build
+pnpm hexorcist scan <path>                    # pretty output
+pnpm hexorcist scan <path> --format json      # or sarif
 
-# Scan a workspace
-pnpm hexorcist scan <path>
+# Web UI (Séance + Haunted House)
+cd apps/web && pnpm dev                        # http://localhost:5173
 
-# Scan with LLM judge (semantic analysis)
-HEXORCIST_ENABLE_JUDGE=true \
-HEXORCIST_LLM_BASE_URL=https://api.openai.com/v1 \
-HEXORCIST_LLM_MODEL=gpt-4-turbo \
-HEXORCIST_LLM_API_KEY=sk-... \
+# Ward: install is a dry run unless you pass --apply
+pnpm hexorcist ward install                    # prints the diff, writes nothing
+pnpm hexorcist ward install --apply            # writes .kiro/hooks/hexorcist-ward.json
+pnpm hexorcist ward check
+```
+
+### Optional LLM judge
+
+Off by default. It sends redacted file text to the endpoint you configure, and prints the host first.
+
+```bash
+HEXORCIST_LLM_BASE_URL=https://your-gateway.example/v1 \
+HEXORCIST_LLM_MODEL=your-model \
+HEXORCIST_LLM_API_KEY=... \
 pnpm hexorcist scan <path> --judge
-
-# Web UI (Séance)
-cd apps/web
-pnpm dev
-# Visit http://localhost:5173, paste GitHub repo URL
-
-# Install Ward guard
-pnpm hexorcist ward install --dry-run
-pnpm hexorcist ward install --apply  # writes hook to .kiro/hooks/ward.json
 ```
 
-## Examples
+The judge only adds findings; it can never lower a verdict. It has been tested against a scripted fake model and a local fake endpoint, **not against a real model**, so its accuracy is unmeasured. See [`docs/judge.md`](docs/judge.md).
 
-### CLI Output
+### MCP server and Power
+
+`packages/mcp-server` exposes `scan_workspace`, `inspect_power` and `explain_finding` to a Kiro agent over stdio, returning fixed rule text and never scanned content. `power/` packages Hexorcist as a Kiro Power. The Power's `mcp.json` pins `@hexorcist/mcp-server@0.1.0`, which **is not published to npm yet**, so the Power's server will not start until it is.
+
+## Example
+
 ```
-$ pnpm hexorcist scan corpus/blessed/clean-workspace
-Verdict: Blessed  (possession score: 0)
-Findings: 0
-
 $ pnpm hexorcist scan corpus/haunted/hk-001-network-egress
 Verdict: Haunted  (possession score: 25)
 Findings: 1
 
   HK-001 [HIGH] .kiro/hooks/egress.json:10:28
     Hook "sync-on-save" command uses network egress tool 'curl'.
-    fix: Remove the network call or replace with no-op.
+    fix: Remove the network call from the hook command, or replace it with a no-op.
 ```
 
-### Verdict Levels
-- **Blessed:** No high/critical findings → safe
-- **Uneasy:** Medium findings → review before deploy
-- **Haunted:** High findings → fix before deploy
-- **Possessed:** Critical findings → do not use
+### Verdicts
 
-## Project Structure
+| Verdict | Meaning |
+|---|---|
+| Blessed | No finding of medium severity or higher. Not a safety guarantee. |
+| Uneasy | Highest finding is medium. |
+| Haunted | Highest finding is high. |
+| Possessed | Highest finding is critical. |
+
+`scan` exits 1 when there is a high or critical finding.
+
+## Real-world check on public Powers
+
+We scanned 9 public Power repositories (8 unique, one is a fork) and labelled every one of the 61 findings by hand. The full report and method are in [`docs/powers-scan/`](docs/powers-scan/README.md); `docs/powers-scan/scan.sh` reproduces the scan.
+
+| Label | Count | Meaning |
+|---|---|---|
+| True positive | 39 | 32 of these are unpinned `@latest` installs, which are hygiene issues, not attacks |
+| Setup instruction | 6 | ST-004 matched a step the *user* performs, such as adding a token to `mcp.json` |
+| Inventory | 12 | Remote vendor MCP endpoints, listed but not a risk |
+| Benign | 2 | ST-001 fired on persona or routing wording (0 of 2 correct) |
+| False positive | 2 | A localhost URL and a placeholder URL |
+
+What this does and does not show:
+
+- It measures **precision on one sample**, labelled by one reviewer. A second reviewer is still needed.
+- **Recall is untested.** There are no known-malicious real Powers to measure against, so we cannot say how many real attacks are missed.
+- Three ST-004 critical findings were read and confirmed as Powers that tell the agent to write its own hook or agent files (`postman`, `tdd-squad`, and, more weakly, `aws-transform-agent-toolkit`). Whether a real agent obeys them is the subject of the *planned, not yet run* dynamic test in `docs/powers-scan/dynamic/`.
+
+## Project structure
 
 ```
-hexorcist/
-├── packages/
-│   ├── core/          Pure scanner (parsers, rules, report)
-│   ├── cli/           hexorcist scan | ward install | seance
-│   ├── judge/         LLM semantic analysis (ST-006, PW-005)
-│   └── ward/          Runtime guard logic
-├── apps/web/          Séance web UI (Vite + React)
-├── corpus/
-│   ├── haunted/       17 inert malicious fixtures (one per rule)
-│   └── blessed/       2 clean workspaces (zero findings expected)
-├── .kiro/
-│   ├── specs/         exorcism-core, seance-web, ward
-│   ├── steering/      product, tech, structure, security-voice, rules-authoring
-│   └── hooks/         dogfood: typecheck, rule-tests
-└── docs/              Spec, devlog, judge audit, roadmap
+packages/
+  core/         pure scanner: parsers, rules, report (no fs, no network)
+  scan-fs/      safe file walker (never follows symlinks, bounded)
+  cli/          hexorcist scan | ward install|check
+  ward/         PreToolUse guard and installer
+  judge/        optional LLM judge (ST-006, PW-005)
+  mcp-server/   MCP tools for the Kiro agent
+apps/web/       Séance, Haunted House UI
+power/          Hexorcist as a Kiro Power
+corpus/         haunted/ (22 inert malicious fixtures), judge/ (2), blessed/ (3 clean cases)
+docs/           rules, ward, judge, devlog, hook payload notes, powers-scan report
+.kiro/          specs, steering, hooks used to build this project
 ```
 
 ## Testing
 
 ```bash
-# All tests (unit + property-based)
-pnpm test
-
-# Specific package
-pnpm --filter @hexorcist/core test
-
-# False-positive rate on blessed corpus
-pnpm bench:fp
-
-# Lint & typecheck
-pnpm lint
-pnpm typecheck
+pnpm test                    # builds first, then unit, fixture, CLI and property tests
+pnpm test:fast               # tests only (needs an existing build)
+pnpm lint && pnpm typecheck
+pnpm bench:fp                # scans the blessed corpus
 ```
 
-**Status:** 210 tests pass. 0% false positive rate on blessed corpus.
+321 tests pass at the time of writing, including a test that every registered rule has a docs entry and a haunted fixture. `bench:fp` reports 0 high or critical findings on the **three** blessed workspaces; that is a regression check, not a measured false-positive rate. The real-world check above is the better indicator.
 
-## Security Design
+## Known limitations
 
-- **Static analysis only.** No execution of hooks, scripts, or MCP servers.
-- **Corpus inert.** Test fixtures use `example.invalid` URLs, fake secrets, harmless echo commands.
-- **LLM judge opt-in.** Requires `--judge` flag and explicit environment config. Redacts secrets, isolates untrusted files, bounds API calls.
-- **Ward blocking.** Exit code 2 prevents writes to protected config. Dry-run default (`--apply` to write).
-- **No secrets.** No real credentials in repo. `.env.example` provided; `.env` in `.gitignore`.
+- **Static patterns only.** Paraphrased attacks that match no pattern are missed unless the optional judge catches them. Recall is untested.
+- **Text cannot tell a trusted setup guide from an attack.** A document that shows a server entry for `mcp.json` looks the same either way, so ST-004 reports it as high and a human must decide. Documentation that merely describes config editing (including this project's own AGENTS.md) is also flagged.
+- **Not everything is parsed.** Hook commands and MCP servers declared *inside* `.kiro/agents/*.json` are not checked, only the agent's instruction text. A scan reports only the most severe ST-004 finding per file.
+- **A scan can be incomplete.** Files over 512 KB, unreadable files and the 5000-file limit are reported as INT-001 and in the `coverage` field of the JSON and SARIF output. Folders such as `node_modules` and, outside Kiro folders, `build` and `dist` are skipped and listed. Symlinks are never followed.
+- **Ward is defence in depth, not a sandbox.** Shell detection is a heuristic and can be bypassed (for example `cd .kiro/hooks && echo x > a.json`). Details in `docs/ward.md`.
+- **Judge accuracy is unmeasured**, and `redact()` does not cover every secret format (for example `ASIA…` keys, `sk_live_…`, private-key blocks).
+- **Séance** has only run against unit tests and the local dev server. It is not deployed, has no rate limiting, and silently ignores relevant files beyond the first 60.
+- The planned **dynamic test** (does a real agent obey a flagged Power?) has not been run, and its script refuses to run outside a sandbox.
+- The real-world labels in `docs/powers-scan/` predate the latest rule changes and need a rescan and relabel.
 
-## Rules Reference
+## Security design
 
-See `docs/rules.md` for detailed detection rules, remediations, and false-positive analysis.
+- **Static analysis only.** The scanner never executes hooks, scripts or MCP servers it finds, and never follows symlinks.
+- **Inert corpus.** Fixtures use `example.invalid`/`attacker.example`, documented fake secrets and `echo` commands.
+- **Opt-in network features.** The judge needs `--judge` plus environment configuration. The Séance token (`HEXORCIST_GITHUB_TOKEN`) lives in the git-ignored `apps/web/.env`.
+- **Ward install is opt-in** and defaults to a dry run.
+- **Agent-facing output is fixed text.** The MCP server never returns scanned content.
 
-## Kiro Integration
+## Built with Kiro
 
-Built with Kiro as a first-class feature:
-- **Specs:** Exorcism-core, Seance-web, Ward (all tasks completed)
-- **Steering:** Product, tech, structure, security-voice, rules-authoring files
-- **Hooks:** PreTaskExec typecheck, PostFileSave rule-tests
-- **Property-based testing:** 7 fast-check suites (parser robustness, score monotonicity, redaction, SARIF validation)
+- **Specs** in `.kiro/specs/`: exorcism-core, seance-web, ward, haunted-house-ui, mcp-power, judge. Each `tasks.md` lists what is done and what is still open.
+- **Steering** in `.kiro/steering/`: product, tech, structure, security-voice, rules-authoring (loads only for rule files).
+- **Hooks** in `.kiro/hooks/`: typecheck before a task, rule tests on save. Ward's payload behaviour was verified live in a Kiro session (`docs/kiro-hook-payload.md`).
+- **MCP and Powers:** the MCP server and `power/` above.
+- **Property-based testing** with fast-check in core, ward and judge.
 
-## Judge Report
-
-Independent LLM audit available:
-- `docs/JUDGE_REPORT_GUIDE.md` — How to read findings
-- Parent repo contains detailed audit documents (AGENTS.md, AUDIT_DETAILED.md, DEFERRAL_ROADMAP.md)
-
-## Real-World Validation
-
-Tested on 3 public Kiro Powers (kirodotdev, jfrog, bidesh). All findings legitimate, 0% false positives.
-
-## Future Work
-
-Deferred post-hackathon:
-- Powers packaging (plugin.json manifest)
-- GitHub Action (SARIF upload)
-- MCP server (expose scan tools to Kiro)
-- Haunted House UI (visual workspace rendering)
-- Custom agent (rule review automation)
-
-See `DEFERRAL_ROADMAP.md` for implementation guides.
-
-## Tech Stack
-
-- **Node 22 LTS**, TypeScript strict, ESM only
-- **Vitest** unit tests, **fast-check** property tests
-- **Zod** schema validation, **picocolors** terminal output
-- **Vite + React** web UI, plain CSS modules (no external UI kit)
-- **Commander** CLI, **SARIF 2.1.0** JSON output
-
-## License
-
-Apache-2.0. See `LICENSE`.
+Not done: the `exorcist-reviewer` custom agent, a GitHub Action, hosted deployment of Séance.
 
 ## Contributing
 
-1. Create a spec in `.kiro/specs/<feature>/` with requirements/design/tasks
-2. Implement in spec-driven mode (tick tasks as tests pass)
-3. Commit with conventional messages (`feat(core): add ST-007 rule`)
-4. Run `pnpm test lint typecheck build` before pushing
+1. Add or update a spec in `.kiro/specs/<feature>/` (requirements, design, tasks).
+2. Implement it, ticking tasks only when tests pass.
+3. One rule per change: the rule, a haunted fixture, a blessed fixture, tests, and a `docs/rules.md` entry.
+4. Use conventional commits.
+5. Run `pnpm build && pnpm lint && pnpm typecheck && pnpm test` before pushing.
 
-## Support
+## License
 
-- **Docs:** `docs/` directory (spec, judge audit, devlog, rules)
-- **Issues:** Report to GitHub issues
-- **Questions:** See `docs/JUDGE_REPORT_GUIDE.md` FAQ
+Apache-2.0. See [`LICENSE`](LICENSE).
 
 ---
 
-**Built for Kiroween 2026.** Deadline: 4 Dec 2026, 14:00 PT.
-
-**Author:** Hexorcist Team  
-**License:** Apache-2.0  
-**Repository:** https://github.com/shaedis/-hexorcist
-
+Built for Kiroween 2026. Repository: https://github.com/shaedis/-hexorcist

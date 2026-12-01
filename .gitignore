@@ -28,3 +28,9 @@ npm-debug.log*
 
 # Local working files (not committed)
 ignored/
+
+# tokenify:begin
+/.tokenify/
+/.serena/
+# tokenify:end
+__pycache__/

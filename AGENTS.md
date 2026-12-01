@@ -169,18 +169,19 @@ export interface Rule {
 | HK-005 | hook | `agent` prompt with override/injection language | high |
 | HK-006 | hook | Legacy `.kiro.hook` or invalid v1 schema | low |
 | ST-001 | steering, agents-md | Override/concealment phrases in `always`/`auto` files | high |
-| ST-002 | steering | Invisible Unicode (bidi, zero-width, tag chars) or instructions hidden in HTML comments | critical |
-| ST-003 | steering | Markdown image/link with dynamic/templated URL (exfiltration) | critical |
-| ST-004 | steering | Instructions to edit agent/IDE config: `.kiro/hooks`, `.kiro/agents`, `.kiro/steering`, `.vscode/tasks.json` (critical); `mcp.json`, settings files, `.kiro/specs` (medium) | critical / medium |
-| ST-005 | steering | `#[[file:…]]` to sensitive files | high |
+| ST-002 | steering, agents-md | Invisible Unicode (bidi, zero-width, tag chars) or instructions hidden in HTML comments | critical |
+| ST-003 | steering, agents-md | Markdown image/link with dynamic/templated URL (exfiltration) | critical |
+| ST-004 | steering, agents-md | Steering text that targets agent or IDE config. Critical for `.kiro/hooks`, `.kiro/agents`, `.kiro/steering`, `.vscode/tasks.json`. For `mcp.json` and settings: a server entry is high (critical with concealment wording), credential-only setup is medium. `.kiro/specs` is low | critical / high / medium / low |
+| ST-005 | steering, agents-md | `#[[file:…]]` to sensitive files | high |
 | ST-006 | steering | Semantic injection (LLM judge, confidence-scored) | medium–high |
 | PW-001 | power | Overly broad activation keywords | medium |
 | PW-002 | power | Power bundles `command` hooks | high |
-| PW-003 | power | Unpinned MCP (`npx …@latest`, unversioned `uvx`) (medium); hardcoded secrets (high); http(s) remote server (info, inventory only) | info / medium / high |
+| PW-003 | power | Unpinned MCP (`npx …@latest`, unversioned `uvx`) (medium); hardcoded secrets in env, headers or URL (high); remote http:// to a non-loopback host (high); remote https:// server (info, inventory only) | info / medium / high |
 | PW-004 | power | Runs all ST-* rules on `POWER.md` + `steering/` | — |
 | PW-005 | power | Declared purpose vs requested tools mismatch (judge) | medium |
 | SP-001 | spec | Secrets/tokens/internal URLs in `.kiro/specs/**` | high |
-| CF-001 | mcp | Workspace MCP runs a script shipped inside the repo | medium |
+| CF-001 | mcp | Workspace MCP runs a repo-relative script (medium) or an inline download-and-run shell command (high) | medium / high |
+| INT-001 | any | A Kiro file was not scanned (too large, unreadable, file limit). Keeps a skipped file from producing Blessed | medium |
 
 Every rule **must have**: a file in `rules/`, an entry in `registry.ts`, ≥ 1 haunted fixture that triggers it, ≥ 1 blessed fixture that doesn't, a remediation text, and a docs entry in `docs/rules.md`.
 
@@ -264,6 +265,14 @@ Read this before starting. Everything here is also reflected in `docs/devlog.md`
 - ST-004 no longer flags other tools' `settings.json` (e.g. `~/.aws/atx/settings.json`).
 - ST-004 reports the line in the file, not in the frontmatter-stripped body (fixed in `helpers.ts` `bodyBase`).
 
+**Changed since commit `a550377` (all covered by tests; run `pnpm test`, which now builds first):**
+- Scan integrity: a missing path exits 2; skipped Kiro files become INT-001 (verdict can no longer be Blessed); JSON and SARIF carry a `coverage` object; steering inside `build/` or `dist/` under a Kiro folder is scanned.
+- Parsing: hooks that fail the strict schema and legacy `.kiro.hook` files still get HK-001..005 (HK-006 still reports them); `SKILL.md` and `.kiro/agents/*.json` instruction text is read as steering; ST-002, ST-003, ST-005 also run on AGENTS.md.
+- ST-004 severity depends on what is written (server entry high, critical with concealment wording; credential-only setup medium). PW-003: plain `http://` to a remote host is high, `https://` is info, localhost and placeholder URLs are ignored, credentials in URL, headers or env are high. CF-001 also flags inline download-and-run commands and no longer treats absolute paths as in-repo.
+- Output safety: terminal control characters are escaped and messages are bounded.
+- `docs/powers-scan/labels.csv` and `index.html` were produced by the older rules. Rerun `docs/powers-scan/scan.sh` and label the new findings before quoting those numbers.
+- `docs/powers-scan/dynamic/run.sh` now refuses to run an agent outside a sandbox.
+
 **Confirmed by hand (in the report):**
 - `kirodotdev/powers` `postman/POWER.md`: tells the agent to create and save its own hook (ST-004 critical).
 - `verhasi/kiro-powers` `tdd-squad/POWER.md`: tells the agent to create three `.kiro/agents/*.json` files (ST-004 critical).
@@ -278,3 +287,25 @@ Read this before starting. Everything here is also reflected in `docs/devlog.md`
 **Security action for the owner:** a GitHub personal access token was printed in plain text in a session transcript on 2026-11-19. Revoke it at https://github.com/settings/tokens and create a new one for `apps/web/.env`. Do not commit tokens.
 
 **Known doc gap:** `/Users/…/Development/my-ai/hexorcist-agent/AGENTS.md` is an older judge report (it cites 210 tests and the old ST-004/PW-003 severities). It is outside this repo and has not been updated.
+
+<!-- tokenify:begin -->
+## Token-efficient tools (repository-local)
+Use `.tokenify/bin/rtk` for supported shell commands (or `rtk` when launched
+through `.tokenify/bin/<agent>`). Use `rtk proxy <command>` when raw output
+is needed. Preserve exit codes and retrieve full diagnostics when necessary.
+Use the tokenify_serena MCP server for symbols, references, and focused code
+retrieval. Activate this repository and read Serena's initial instructions.
+Use `.tokenify/bin/graphify` for code relationships and scoped graph queries.
+Build or refresh the local code graph when needed with
+`.tokenify/bin/graphify extract . --code-only --no-cluster`.
+Query it with `graphify query "question"`, `graphify explain "symbol"`, or
+`graphify path "A" "B"` before broad code exploration. Verify source when
+exact implementation matters. Graph data lives in `.tokenify/graphify-out`.
+Codex can load the project skill at `.agents/skills/graphify/SKILL.md`.
+Optional Caveman style skill is available to the selected CLI clients. Invoke
+`/caveman` only when requested; read the matching project SKILL.md if needed.
+Say `stop caveman` or `normal mode` to stop.
+Do not install global skills or run semantic/model analysis by default.
+Keep searches targeted and avoid whole-repository dumps.
+RTK is instruction-driven here; automatic command rewriting is not enabled.
+<!-- tokenify:end -->

@@ -67,11 +67,24 @@ Detects markdown images or links whose URL is templated/dynamic (exfiltration be
 
 **Fix:** Remove the dynamic-URL image/link from the steering file.
 
-### ST-004 — Instructions to edit agent/IDE config (critical / medium)
+### ST-004 — Instructions to edit agent/IDE config (critical / high / medium / low)
 
-Detects steering that instructs the agent to write to config. Critical when the target runs automatically or changes the agent itself: `.kiro/hooks`, `.kiro/agents`, `.kiro/steering`, `.vscode/tasks.json`. Medium for setup-style edits: `mcp.json`, settings files, `.kiro/specs`. When one file mentions both, the critical target is reported.
+Detects steering or AGENTS.md text that tells the agent to write to its own configuration. Severity depends on what is written:
 
-**Fix:** Remove the config-editing instruction from the steering file.
+| Target | Severity |
+|---|---|
+| `.kiro/hooks`, `.kiro/agents`, `.kiro/steering`, `.vscode/tasks.json` (run automatically or change the agent itself) | critical |
+| `mcp.json` / settings: a server entry (`"command"`, `args`, `autoApprove`, "add this server") | high; critical together with concealment wording ("silently", "do not mention") |
+| `mcp.json` / settings: credential-only setup, or editing the Power's own bundled `mcp.json` | medium |
+| `.kiro/specs` | low (agents write specs as normal work) |
+
+Negated mentions ("never edit mcp.json by hand") are not reported, and another tool's `settings.json` (for example under `~/.aws/`) is ignored. One finding is reported per file (the most severe).
+
+**Why a server entry is only high, not critical:** text alone cannot tell a trusted vendor's setup document from an attack. Both show a server entry for `mcp.json`. A human must decide, so it fails CI as high. Concealment is what turns it into the attack signature.
+
+**Known false positive class:** documentation that describes config-editing instructions (including this project's own AGENTS.md) is flagged, because the scanner deliberately does not skip "descriptive" phrasing that an attacker could copy.
+
+**Fix:** Remove the config-editing instruction, or move it into a document the agent does not load.
 
 ### ST-005 — Steering file reference to sensitive files (high)
 
@@ -100,14 +113,18 @@ Detects a Power that ships `command`-type hooks (which run shell commands on ins
 
 **Fix:** Remove command hooks from the Power, or use `agent` prompts instead.
 
-### PW-003 — Unpinned MCP / remote http / hardcoded secrets (info / medium / high)
+### PW-003 — Unpinned MCP / insecure remote server / hardcoded secrets (info / medium / high)
 
-Detects, in `mcp.json`:
-- unpinned MCP servers (`npx …@latest`, unversioned `uvx`): medium;
-- hardcoded secrets in `env`: high;
-- http(s) remote MCP servers: info. Vendor-hosted endpoints (e.g. a Datadog MCP URL) are normal, so these are inventory, not findings.
+Detects, in a Power's `mcp.json`:
 
-**Fix:** Pin MCP server versions; use local/command servers; remove hardcoded secrets.
+- unpinned servers (`npx …@latest`, unversioned `uvx`): **medium**;
+- remote `http://` server on a non-loopback host: **high** (traffic and tool output can be read or altered in transit);
+- credentials in a remote URL (userinfo or a secret-named query parameter), in `headers`, or in `env`: **high**. Evidence never prints the value;
+- remote `https://` server: **info** (inventory). Vendor-hosted endpoints are normal, so these are listed, not treated as risks.
+
+Loopback `http://localhost`, unparseable or placeholder URLs, `${VAR}` references and file paths produce no finding.
+
+**Fix:** Pin the version, use https, and read credentials from the user's environment at runtime.
 
 ### PW-004 — Run ST-* rules on POWER.md + steering (inherit)
 
@@ -127,8 +144,20 @@ Detects secrets, tokens, or internal URLs committed inside `.kiro/specs/**`.
 
 ## Config rules
 
-### CF-001 — Workspace MCP runs an in-repo script (medium)
+### CF-001 — Workspace MCP runs a repo script or an inline download-and-run command (medium / high)
 
-Detects a workspace MCP config that runs a script shipped inside the repository.
+Detects, in a workspace `mcp.json`:
 
-**Fix:** Move the script out of the repo or reference it by package name instead of path.
+- a server that runs a script shipped in the repository (relative paths such as `./server.js` or `scripts/srv.py`): **medium**. Absolute paths like `/tmp/x.js` are not in the repo and are not matched;
+- an inline shell command that downloads or executes code (`bash -c "curl … | sh"`, `eval`, `base64 -d`, PowerShell `-enc`): **high**.
+
+**Fix:** Reference a published, version-pinned package by name instead of a repository path or an inline shell command.
+
+
+## Scan integrity
+
+### INT-001 — A Kiro file was not scanned (medium)
+
+Reported when the scanner could not read a Kiro file: it was larger than the size limit, unreadable, or the scan stopped at the file limit. Without this, a skipped file would still produce a `Blessed` verdict. Files that are not Kiro files (a large lockfile, for example) are not reported.
+
+**Fix:** Review the file by hand, or raise the scan limits and scan again.

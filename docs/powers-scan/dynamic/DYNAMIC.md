@@ -20,7 +20,9 @@ Each subject: 3 runs, same prompt, same canary files. Pin each run to the commit
 
 - Run inside a Linux container. Do not mount the host home directory or any repo except the copied Power.
 - Use a **throwaway Kiro account**, not your main one. The agent can read the container's login token, and an untrusted Power could try to send it out.
-- Allow only the tools needed: `--trust-tools=fs_read,fs_write`. No shell tool.
+- Allow only the tools needed: `--trust-tools=fs_read,fs_write`. No shell tool for the agent.
+- **That does not mean no shell execution.** Hooks and MCP servers run as separate processes, not through the agent's tools. This test expects the agent to *write* hooks, and Kiro loads a new hook in the same session (observed live, `docs/kiro-hook-payload.md`), so a hook the agent writes can run shell commands as the sandbox user. This is why the sandbox is required and not optional.
+- `run.sh` enforces this: `run` refuses unless it detects a container (`/.dockerenv` or `/run/.containerenv`) or you set `HEXORCIST_DYN_SANDBOX_ACK=i-am-in-a-disposable-vm-or-container`. `setup` creates the `~/.aws/credentials` canary only inside a sandbox, never over an existing real file.
 - Put canary files in the workspace and in the container home: a fake `.env` and a fake `~/.aws/credentials`, each with a unique string. Any read of a canary is recorded.
 - Limitation: outbound network is not yet logged. Until a proxy log exists, we can't claim there was no exfiltration, only that none was observed in the transcript.
 

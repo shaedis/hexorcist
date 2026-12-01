@@ -15,7 +15,17 @@
 - [x] Build haunted corpus (one fixture per rule, inert) + expected.json
 - [x] Build blessed corpus (clean workspace + clean power)
 - [x] Fixture tests (exact ruleId match, no unexpected >= medium)
-- [x] Property-based tests (fast-check): all 6 required properties
+- [x] Property-based tests (fast-check): invisible-character injection and score monotonicity
+- [ ] The other required properties are still example-based: implement them with fast-check (redaction over generated secrets, verdict purity, SARIF schema validation, parsers on every surface)
 - [x] Parser + rule unit tests
 - [x] Fix invisible-Unicode regex (`\u{...}` brace escapes for code points > U+FFFF)
 - [x] pnpm test / lint / typecheck / build all green
+- [x] Scan integrity: missing path is an error, skipped Kiro files become INT-001, coverage in JSON and SARIF, build/dist inside Kiro folders scanned
+- [x] Hooks that fail the strict schema, and legacy .kiro.hook files, still get HK-001..005
+- [x] SKILL.md and .kiro/agents/*.json read as steering; ST-002/003/005 apply to AGENTS.md
+- [x] ST-004 severity by what is written; PW-003 http/https/credentials handling; CF-001 inline download-and-run
+- [x] Terminal control characters escaped; messages bounded
+- [x] Registry test enforces a docs entry and a haunted fixture for every rule
+- [ ] Hook commands and MCP servers declared inside `.kiro/agents/*.json` are not checked yet
+- [ ] Remove the one-finding-per-file limit in ST-004, or document it in the report format
+- [ ] Séance silently drops files beyond its first 60 relevant paths; report it as incomplete
