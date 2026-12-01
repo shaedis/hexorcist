@@ -9,7 +9,8 @@ Open it in a browser; click a repository row to see its findings.
 
 `WIDE.md` covers a larger sample found by GitHub search: 378 repos, 55,901 files, 2,478 findings after the precision
 fixes (2,523 before), with all 101 original critical findings labelled (`wide-critical-labels.csv`). Reproduce with `docs/powers-scan/scan-wide.sh`, and compare to the hand labels with
-`docs/powers-scan/measure_precision.py`.
+`docs/powers-scan/measure_precision.py`. `wide.html` is a filterable list of all 378 repos with their verdicts
+(open it in a browser; rebuild with `python3 docs/powers-scan/build_wide_html.py`).
 
 ## Regenerate
 
