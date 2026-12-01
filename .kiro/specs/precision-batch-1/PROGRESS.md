@@ -19,4 +19,12 @@
 - Files: packages/core/src/rules/st-004.ts, test/precision.test.ts, corpus/blessed/clean-steering-mentions, corpus/haunted/st-004-{agent-writes-hook,mkdir-hooks}, docs/rules.md, docs/powers-scan/wide-critical-labels.csv
 - Tests: pnpm exec vitest run packages/core → 173 pass; measure_precision.py (384 repos): ST-004 critical 60 → 45; labelled: TP 30 of 33 stay critical, BENIGN critical 22 → 5, SETUP critical 9 → 2
 - Notes: Line-local, same-clause verb rule for the agent-self group only; reader-address lowers to medium; consent keeps critical. Three versions were measured: v1 (broad verb list incl. 'put', descriptive forms) lost 5 true positives and produced 15 critical findings in new places; v2 (original verbs only) lost 8 true positives; v3 (imperative and -ing forms of the original verbs plus install, save, copy, mkdir, generate; no 'change' or 'put'; same-clause) is the one kept. v3 does widen detection on 8 files the old rule never flagged; I read all 8: 7 are real agent writes (labelled TP and appended to wide-critical-labels.csv), 1 is a tool listing (BENIGN). Net: 37 true positives among 45 critical (82%), against 33 among 60 (55%). Requirement targets, on the 56 original wide-scan rows: true positives kept at critical 26 of 29 (target >= 25: met); setup and reference lines below critical 20 of 27 (target >= 20: met, exactly). Remaining false alarms at critical: 5 benign and 2 setup lines where nothing in the text says who is addressed. Heuristic text analysis: expect misses in phrasing I did not see.
+- Commit: f460ec0
+
+
+## R3 — SP-001 — 2026-12-01 21:14
+- Status: done
+- Files: packages/core/src/rules/sp-001.ts, test/precision.test.ts, corpus/blessed/clean-spec-localhost, docs/rules.md, docs/powers-scan/measure_precision.py
+- Tests: pnpm exec vitest run packages/core → 178 pass; measure_precision.py: SP-001 high 25 → 1
+- Notes: Secrets stay high; internal hostnames medium; localhost and private IPs low. Also fixed the same shared-/g-regex state bug (exec once on a module-level /g regex leaves lastIndex set, so the next file could skip an earlier match); a test scans two specs in one run. Haunted fixture sp-001-spec-secrets still fires (token). Remaining high: 1 (a 64-character example hex string read as a secret); not changed, documented.
 - Commit: PENDING

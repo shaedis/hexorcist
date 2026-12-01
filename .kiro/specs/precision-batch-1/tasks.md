@@ -11,7 +11,7 @@ Rule: tick a box only when its tests pass. One commit per rule (rule + fixtures 
 ## Rules
 - [x] R1 ST-002
 - [x] R2 ST-004
-- [ ] R3 SP-001
+- [x] R3 SP-001
 - [ ] R4 HK-003
 - [ ] R5 ST-003
 

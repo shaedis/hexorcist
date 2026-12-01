@@ -49,10 +49,11 @@ for r in csv.DictReader(open("docs/powers-scan/labels.csv")):
 labelled = sorted(set(labelled))
 
 print(f"scanned {len(results)} repos")
-print("\ncritical findings now, by rule:")
-for (rule, sev), n in sorted(totals.items()):
-    if sev == "critical":
-        print(f"  {rule:8} {n}")
+for level in ("critical", "high"):
+    print(f"\n{level} findings now, by rule:")
+    for (rule, sev), n in sorted(totals.items()):
+        if sev == level:
+            print(f"  {rule:8} {n}")
 
 print("\nlabelled findings: severity now (rows = rule + label)")
 tab = collections.defaultdict(collections.Counter)

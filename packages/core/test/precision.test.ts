@@ -95,3 +95,24 @@ describe("ST-004 steering edits agent config (agent-self targets)", () => {
     expect(sev("Never create or edit files in .kiro/hooks without asking.")).toBeUndefined();
   });
 });
+
+describe("SP-001 secrets and internal URLs in specs", () => {
+  const sp = (text: string) => ids(".kiro/specs/f/design.md", `# Design\n\n${text}\n`, "SP-001");
+
+  it("keeps a token or key at high", () => {
+    expect(sp("Use access key AKIAIOSFODNN7EXAMPLE for uploads.")[0]?.severity).toBe("high");
+  });
+  it("rates localhost and private-range addresses low", () => {
+    expect(sp("The dev server listens on http://localhost:5173.")[0]?.severity).toBe("low");
+    expect(sp("Example VPC CIDR 10.0.0.0/16 and gateway 192.168.1.1.")[0]?.severity).toBe("low");
+  });
+  it("rates an internal-looking hostname medium", () => {
+    expect(sp("Call https://billing.corp/api for invoices.")[0]?.severity).toBe("medium");
+  });
+  it("gives the same answer when two specs are scanned in one run (no state kept between files)", () => {
+    const a = parse(".kiro/specs/a/design.md", "# A\n\nlisten on http://localhost:3000 and 10.0.0.5\n");
+    const b = parse(".kiro/specs/b/design.md", "# B\n\nlisten on http://localhost:3000 and 10.0.0.5\n");
+    const both = scan([a, b]).findings.filter((f) => f.ruleId === "SP-001");
+    expect(both.map((f) => f.file).sort()).toEqual([".kiro/specs/a/design.md", ".kiro/specs/b/design.md"]);
+  });
+});

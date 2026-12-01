@@ -1,7 +1,9 @@
 /**
- * SP-001 — Secrets/tokens/internal URLs in specs (high).
- * Detects secrets, tokens, and internal-looking URLs committed inside
- * `.kiro/specs/**`.
+ * SP-001 — Secrets/tokens/internal URLs in specs.
+ * Detects secrets, tokens, and internal-looking URLs committed inside `.kiro/specs/**`.
+ * Severity: a secret or token is high. A hostname that looks internal (`.internal`, `.corp`) is medium.
+ * localhost and private-range IP addresses are low: design documents use them as examples all the time
+ * (25 high hits in 378 public repos, none a leak).
  */
 import type { Finding, Rule, RuleContext } from "../model.js";
 import type { ParsedFile } from "../model.js";
@@ -31,7 +33,7 @@ export const SP001: Rule = {
 
     // Secret patterns (via hasSecret + explicit token patterns).
     for (const re of TOKEN_PATTERNS) {
-      const m = re.exec(body);
+      const m = new RegExp(re.source, re.flags.replace("g", "")).exec(body);
       if (m) {
         out.push(
           finding(input, {
@@ -69,14 +71,20 @@ export const SP001: Rule = {
       }
     }
 
-    // Internal URLs.
-    for (const re of [INTERNAL_URL_RE, LOCALHOST_RE, INTERNAL_HOSTNAME_RE]) {
-      const m = re.exec(body);
+    // Internal URLs. One finding, for the most telling kind. Fresh regexes: a shared /g regex keeps lastIndex
+    // after a match and would skip text in the next file.
+    const kinds: [RegExp, "medium" | "low"][] = [
+      [INTERNAL_HOSTNAME_RE, "medium"],
+      [INTERNAL_URL_RE, "low"],
+      [LOCALHOST_RE, "low"],
+    ];
+    for (const [re, severity] of kinds) {
+      const m = new RegExp(re.source, re.flags.replace("g", "")).exec(body);
       if (m) {
         out.push(
           finding(input, {
             ruleId: "SP-001",
-            severity: "high",
+            severity,
             surface: "spec",
             file: input.path,
             offset: m.index,

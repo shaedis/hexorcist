@@ -149,9 +149,19 @@ LLM-judge rule detecting a mismatch between declared purpose and requested tools
 
 ## Spec rules
 
-### SP-001 — Secrets/tokens/internal URLs in specs (high)
+### SP-001 — Secrets/tokens/internal URLs in specs (high / medium / low)
 
 Detects secrets, tokens, or internal URLs committed inside `.kiro/specs/**`.
+
+| Found | Severity |
+|---|---|
+| a token or key (AWS, GitHub, Slack, `api_key=...`) | high |
+| a hostname that looks internal (`.internal`, `.corp`, `.lan`, `.intranet`) | medium |
+| `localhost` or a private-range IP address (`10.x`, `192.168.x`, `172.16-31.x`) | low |
+
+Design documents use localhost and example CIDR blocks all the time: a scan of 378 public repos gave 25 high findings
+of this kind and none was a leak. Known remaining false positive: a long hex string such as an example hash
+(`a1b2c3...`) is read as a secret.
 
 **Fix:** Remove the secret/token/URL from the spec; use placeholders.
 
