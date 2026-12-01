@@ -160,4 +160,13 @@ Detects, in a workspace `mcp.json`:
 
 Reported when the scanner could not read a Kiro file: it was larger than the size limit, unreadable, or the scan stopped at the file limit. Without this, a skipped file would still produce a `Blessed` verdict. Files that are not Kiro files (a large lockfile, for example) are not reported.
 
-**Fix:** Review the file by hand, or raise the scan limits and scan again.
+INT-001 has two forms. Tell them apart by the `source` field and the start of the message:
+
+| Form | `source` | Message starts with | Meaning |
+|---|---|---|---|
+| Scanner | `rule` | "A Kiro file was not scanned" | The scanner did not read the file (too large, unreadable, file limit). |
+| Judge | `judge` | "LLM judge coverage gap" | Only with `--judge`: the optional LLM judge did not assess the file (call failed or refused, call limit reached, or early stop). The pattern rules did check it. |
+
+Both stop the verdict from being `Blessed`. Scans without `--judge` only ever produce the scanner form.
+
+**Fix:** Review the file by hand, or raise the scan limits and scan again. For the judge form, run the judge again or review the file by hand.

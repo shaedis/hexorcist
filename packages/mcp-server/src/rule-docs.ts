@@ -82,7 +82,7 @@ export const RULE_DOCS: Readonly<Record<string, RuleDoc>> = {
     fix: "Reference a published, version-pinned package by name instead of a repository path or an inline shell command.",
   },
   "INT-001": {
-    why: "A Kiro file could not be scanned (too large, unreadable, or the file limit was reached), so the verdict can not vouch for it.",
+    why: "A Kiro file could not be scanned (too large, unreadable, or the file limit was reached), so the verdict can not vouch for it. With the optional LLM judge it can also mean the judge did not assess the file; the message says which.",
     fix: "Review the file by hand, or raise the scan limits and scan again.",
   },
 };

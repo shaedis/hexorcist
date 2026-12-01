@@ -269,7 +269,7 @@ describe("coverage gaps (a refused call is not a clean result)", () => {
     const gaps = judgeGapFindings(report.gaps);
     expect(gaps).toHaveLength(2);
     expect(gaps[0]).toMatchObject({ ruleId: "INT-001", severity: "medium", source: "judge", evidence: "(judge: http 400)" });
-    expect(gaps[0]!.message).toContain("could not assess this file");
+    expect(gaps[0]!.message).toMatch(/^LLM judge coverage gap: this file was not assessed because the call failed or was refused/);
     expect(mergeIntoResult(base, gaps).verdict).toBe("Uneasy");
   });
   it("adds nothing when every call was answered", async () => {

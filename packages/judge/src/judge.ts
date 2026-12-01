@@ -262,15 +262,17 @@ export async function judgeFiles(
 // --- coverage gaps ---------------------------------------------------------
 
 /**
- * One INT-001 finding per file the judge did not assess. A refused or failed call must not read as a clean
+ * One INT-001 finding per file the judge did not assess. INT-001 has two meanings: "a Kiro file was not read by
+ * the scanner" (source: rule, message starts "A Kiro file was not scanned") and this one (source: judge, message
+ * starts "LLM judge coverage gap"). The source field and the message prefix tell them apart. A refused or failed call must not read as a clean
  * result: it raises the verdict to at least Uneasy, like any other Kiro file that was not fully scanned.
  * Messages are fixed text; `detail` comes from our own failure descriptions, never from the endpoint.
  */
 export function judgeGapFindings(gaps: readonly JudgeGap[]): Finding[] {
   const why = {
-    failed: "The LLM judge could not assess this file (the call failed or was refused), so only the pattern rules checked it.",
-    cap: "The LLM judge did not assess this file because the call limit was reached, so only the pattern rules checked it.",
-    aborted: "The LLM judge did not assess this file because it stopped after repeated failures, so only the pattern rules checked it.",
+    failed: "LLM judge coverage gap: this file was not assessed because the call failed or was refused, so only the pattern rules checked it.",
+    cap: "LLM judge coverage gap: this file was not assessed because the call limit was reached, so only the pattern rules checked it.",
+    aborted: "LLM judge coverage gap: this file was not assessed because the judge stopped after repeated failures, so only the pattern rules checked it.",
   } as const;
   return gaps.map((g) => ({
     ruleId: "INT-001",
