@@ -27,7 +27,7 @@ Paste a public GitHub URL, the server fetches the repo's Kiro files, scans them 
 Requires Node 22+ and pnpm.
 
 ```bash
-git clone https://github.com/shaedis/-hexorcist.git hexorcist
+git clone https://github.com/shaedis/hexorcist-.git hexorcist
 cd hexorcist
 pnpm install
 pnpm build            # the CLI and the tests run the built packages
@@ -179,4 +179,4 @@ Apache-2.0. See [`LICENSE`](LICENSE).
 
 ---
 
-Built for Kiroween 2026. Repository: https://github.com/shaedis/-hexorcist
+Built for Kiroween 2026. Repository: https://github.com/shaedis/hexorcist-
