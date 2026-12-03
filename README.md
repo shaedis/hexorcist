@@ -4,6 +4,8 @@
 
 > **Status: hackathon prototype.** The scanner reads text and reports patterns. A `Blessed` verdict means the rules found nothing. It is not proof of safety. See [Known limitations](#known-limitations).
 
+**Links:** [Live Séance](https://kiro-web.builtbyme.dev) · [Blog post: how it was built and measured](https://www.builtbyme.dev/builds/hexorcist-kiro-security-scanner/)
+
 ## Three rituals
 
 ### Exorcism (scan)
