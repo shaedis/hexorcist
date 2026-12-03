@@ -10,7 +10,7 @@ project is ready for outside users.
 ## Run it from a local build
 
 ```bash
-git clone <repository URL> hexorcist   # the repository must be public for others to clone it
+git clone https://github.com/shaedis/hexorcist.git hexorcist
 cd hexorcist
 pnpm install
 pnpm build
